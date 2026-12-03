@@ -535,12 +535,12 @@ async function firmware(){
     const w = await ask({type:'act',items:[{t:'Connect to Wi-Fi'},{t:'Use mobile data (about 40 MB)',sec:true}]}); me(w);
     if (w==='Connect to Wi-Fi'){ await new Promise(res=>{ LAYER={type:'wifi',on:false,done:()=>{ LAYER=null; render(); res(); }}; render(); }); guard(r); C.wifi=true; T.push({k:'divider',text:'Connected to Sharma Stores Wi-Fi · '+now()}); render(); }
   }
-  await bot('Your device will <b>restart</b> to install it. It takes about <b>3 minutes</b> and you can\'t take payments meanwhile. You\'ll come back to this screen after it restarts.');
+  await bot('Your device will <b>restart</b> to install it. It takes about <b>3 minutes</b> and you can\'t take payments meanwhile. Afterwards, open <b>Help &amp; Support</b> to continue.');
   const a = await ask({type:'act',items:[{t:'Update now'}]}); me(a);
   const k = card({type:'fix',title:'Updating firmware',items:[{t:'Downloading update',st:'wait'},{t:'Installing',st:'wait'}],state:'run'});
   for (const x of k.items){ x.st='run'; render(); await sleep(1000); guard(r); x.st='done'; render(); }
   k.state='done'; k.title='Firmware installed'; render();
-  await reboot(); guard(r);
+  await reboot('Your device restarted with the update.'); guard(r);
   C.done.push('Firmware updated'); T.push({k:'divider',text:'Device restarted · firmware updated · '+now()}); render();
   return verify('fix');
 }
@@ -548,11 +548,11 @@ async function firmware(){
 async function restart(){
   const it=C.issue;
   if (it.restart==='remote'){
-    await bot('Let\'s try a <b>restart</b>. It takes about a minute and you can\'t take payments meanwhile. You\'ll come back to this screen after it restarts.');
+    await bot('Let\'s try a <b>restart</b>. It takes about a minute and you can\'t take payments meanwhile. Afterwards, open <b>Help &amp; Support</b> to continue.');
     const a = await ask({type:'pills',items:[{t:'Restart now',go:true},{t:'Not now'}]}); me(a);
     if (a!=='Restart now') return false;
   } else {
-    await bot('Hold the <b>power button for 10 seconds</b> until the device restarts. You\'ll come back to this screen after it restarts.');
+    await bot('Hold the <b>power button for 10 seconds</b> until the device restarts. Afterwards, open <b>Help &amp; Support</b> to continue.');
     const a = await ask({type:'pills',items:[{t:'Okay, restarting',go:true},{t:'I can\'t do this'}]}); me(a);
     if (a!=='Okay, restarting') return false;
   }
@@ -562,8 +562,11 @@ async function restart(){
   
   return verify('restart');
 }
-function reboot(){ const r=RUN; return new Promise(res=>{ LAYER={type:'boot'}; render();
-  setTimeout(()=>{ if(r!==RUN) return; LAYER={type:'poshome',resume:()=>{ LAYER=null; render(); res(); }}; render(); },2600); }); }
+/* After a restart the device opens on the POS home. The fix waits as an In progress card in Help & Support. */
+function reboot(q){ const r=RUN; return new Promise(res=>{ LAYER={type:'boot'}; render();
+  setTimeout(()=>{ if(r!==RUN) return; if(SESSION) closeSession('Replaced by a new fix');
+    SESSION={run:RUN,T,C,resolve:()=>res(),kind:'restart',q:q||'Your device restarted. Is it working now?',sub:C.sub,title:(C.sub==='card'?'Card reader':DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now(),until:''};
+    T=[]; PROMPT=null; SEEN=0; VIEW='home'; LAYER={type:'poshome'}; syncDay(); render(); },2600); }); }
 
 /* Merchant does it: "already tried?" → ledger unlocking in order */
 async function merchantSteps(){
@@ -648,7 +651,7 @@ function leave(kind){ return new Promise(res=>{
   syncDay(); render(); }); }
 function resumeSession(outcome){ const S=SESSION; if(!S) return; SESSION=null; syncDay();
   RUN=S.run; T=S.T; C=S.C; PROMPT=null; LAYER=null; VIEW='flow'; SEEN=T.length;
-  T.push({k:'divider',text:'Back · '+now()}); render(); S.resolve(outcome); }
+  if (S.kind!=='restart') T.push({k:'divider',text:'Back · '+now()}); render(); S.resolve(outcome); }
 function closeSession(why){ const S=SESSION; if(!S) return; SESSION=null; syncDay(); RESOLVED.push({name:S.title,why,at:now()}); }
 const RESOLVED=[];
 async function tryPayment(){
@@ -942,7 +945,7 @@ function renderHome(){
 let HOMETOAST='';
 function inProgress(){ const S=SESSION; if(!S) return '';
   const K=KIND[S.kind]||KIND.pay;
-  return `<button class="ipcard" data-act="ip:open" style="text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:center"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">${esc(K.q)}</div></div>${ic('right',18,'#8A93A8')}</div></button>`; }
+  return `<button class="ipcard" data-act="ip:open" style="text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:center"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">${esc(S.q||K.q)}</div></div>${ic('right',18,'#8A93A8')}</div></button>`; }
 function renderLayer(){
   const L=LAYER; if(!L) return '';
   if (L.type==='tt'){ const done=L.res.filter(Boolean).length;
@@ -955,8 +958,8 @@ function renderLayer(){
   if (L.type==='myreq') return `<div class="layer" style="inset:0;background:var(--bg)">${renderReqs(L.hl,'closelayer')}</div>`;
   if (L.type==='boot') return `<div class="layer boot" style="inset:0"><div class="logo">pine labs</div><span class="spin" style="width:28px;height:28px;border-width:3px;border-color:#333;border-top-color:#50D387"></span><div style="font-size:12px;color:#8A93A8">Restarting…</div></div>`;
   if (L.type==='poshome') return `<div class="layer poshome" style="inset:0"><div style="padding:16px;font-size:17px;font-weight:600;background:#fff;border-bottom:1px solid var(--line)">Home</div>
-     <div class="notif"><div style="display:flex;gap:10px;align-items:center"><span class="okic" style="width:32px;height:32px">${ic('chat',16,'#1E8E4F')}</span><div style="flex:1"><div class="ct">Help & Support</div><div class="cs">Your device restarted. Let's check if it helped.</div></div></div><button class="btn primary" data-act="resume">Continue</button></div>
-     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px;opacity:.6"><div class="tile">Sale</div><div class="tile">UPI / QR</div><div class="tile">Settlement</div><div class="tile">Reports</div></div></div>`;
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px"><div class="tile" style="opacity:.6">Sale</div><div class="tile" style="opacity:.6">UPI / QR</div><div class="tile" style="opacity:.6">Settlement</div><div class="tile" style="opacity:.6">Reports</div><button class="tile" style="border:none;grid-column:span 2;gap:8px;color:var(--ink);font-weight:500" data-act="poshelp">${ic('chat',18,'#1E8E4F')}Help & Support</button></div>
+     <div class="cs" style="padding:0 16px">Prototype: the device has restarted and opened on the POS home.</div></div>`;
   return '';
 }
 function render(){
@@ -968,7 +971,7 @@ function render(){
     if (m.k==='divider') return `<div class="${A} divider">${esc(m.text)}</div>`;
     if (m.k==='card') return `<div class="${A}">${renderCard(m, PROMPT && PROMPT.card===m)}</div>`;
   }).join('');
-  if (VIEW==='home'){ app.innerHTML=renderHome(); return; }
+  if (VIEW==='home'){ app.innerHTML=renderHome()+renderLayer(); return; }
   if (VIEW==='reqs'){ app.innerHTML=renderReqs(null,'home'); return; }
   if (VIEW==='p1'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Use PineOne on your phone when this terminal's screen isn't responding or it won't turn on.</div>${P1CARD()}</div>`; return; }
   if (VIEW==='p1nd'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Payment, settlement and account issues are now handled on <b>PineOne</b>.</div>${P1CARD('nd')}<div class="cs">Don't have PineOne access? Ask the business owner to add you, or to raise it from their phone.</div></div>`; return; }
@@ -1015,7 +1018,7 @@ app.addEventListener('click', e=>{
   if (a==='reqs'){ VIEW='reqs'; HOMETOAST=''; return render(); }
   if (a==='roll'){ HOMETOAST='Request Paper Roll stays as it is today. It is not part of this prototype.'; render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},2500); return; }
   if (a==='closelayer' && LAYER && LAYER.type==='myreq'){ LAYER=null; render(); return; }
-    if (a==='resume' && LAYER && LAYER.resume) return LAYER.resume();
+    if (a==='poshelp' && LAYER && LAYER.type==='poshome'){ LAYER=null; return render(); }
   if (a==='tt' && LAYER && LAYER.tap) return LAYER.tap(+v);
   if (a==='edit'){ const m=T[+v]; if(!m||!m.edit) return; RUN++; LAYER=null; const s=m.edit; T=T.slice(0,s.len); SEEN=T.length; LASTP=null; C=Object.assign({},s.C); PROMPT=s.prompt; render(); return; }
   if (!p) return;
