@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>POS Help & Support — v5 prototype</title>
+<title>POS Help & Support — v5.1 prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -194,13 +194,71 @@ input,textarea{font-family:inherit;color:inherit}
 .res{width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center}
 .wifi{background:#fff}.wrow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line2);border-left:none;border-right:none;border-top:none;background:#fff;width:100%;text-align:left;font-size:15px}
 .notif{margin:12px;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:14px;display:flex;flex-direction:column;gap:10px;animation:in .35s}
+/* ===== v5.1 component library ===== */
+.thread{gap:16px;padding:12px 16px 24px}
+.bot{font-size:15px;line-height:22px;max-width:328px;color:var(--ink)}
+.bot.q{font-size:16px;font-weight:600;line-height:22px;margin-top:4px}
+.bot.q.past{font-size:14px;font-weight:400;color:var(--ink4);margin-top:0}
+.me>*{background:#E9EBEF;border-radius:16px 16px 4px 16px;font-size:14px;padding:10px 14px;color:var(--ink)}
+.me button svg{opacity:.7}
+.ctx{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink3)}
+.ctx::before,.ctx::after{content:"";flex:1;height:1px;background:var(--line)}
+.ctx button{border:none;background:none;color:var(--g900);font-weight:600;font-size:12px;text-decoration:underline;padding:4px 2px}
+.divider{font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink4)}
+/* answers = grey chips, no borders */
+.pills{gap:8px}
+.pill,.pill.go,.pill.ticket,.pill.cancel{min-height:44px;border:none;background:#EEF0F3;color:var(--ink);border-radius:22px;padding:0 16px;font-size:14px;font-weight:500}
+.pill::after{content:"↪";color:var(--ink4);font-size:13px;margin-left:2px}
+.pill.nochev::after{content:none}
+.pill:active{background:var(--line)}
+.pill.chipon{background:var(--g100);color:var(--g700)}
+/* lists */
+.olist{border:1px solid #E3E6EB;border-radius:12px}
+.orow{min-height:48px;padding:12px 14px}
+.orow .ot{font-size:14px}
+/* one card shell */
+.card{border:1px solid #E3E6EB;border-radius:12px;padding:14px;gap:0}
+.card>*+*{margin-top:10px}
+.card .kv{padding:10px 0;margin:0;border-top:1px solid var(--line2);font-size:13px}
+.card .kv:first-child{border-top:none;padding-top:0}
+.card .kv .v{font-weight:600}
+.chk{padding:10px 0}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;flex-shrink:0}
+.tag.ok{background:#E3F3E9;color:#1B6B3A}.tag.bad{background:#FBEAEA;color:#A33A3A}.tag.open{background:#FFF1D1;color:#7A5200}
+/* notices: one quiet line; only safety gets a box */
+.notice{background:none!important;padding:0;color:var(--ink2)!important;font-size:13px;gap:8px;align-items:flex-start}
+.notice svg{flex-shrink:0;margin-top:1px}
+.notice.warn{color:var(--amber)!important}
+/* buttons */
+.btn{min-height:48px;border-radius:24px;font-size:15px}
+.btn.sec{box-shadow:inset 0 0 0 1px #C9CFD8;color:var(--ink)}
+.btnrow{flex-direction:column;gap:4px}
+/* device fix card: white shell, green tile */
+.fixcard{background:#fff;color:var(--ink);border:1px solid #E3E6EB}
+.fixcard .ct{color:var(--ink)}.fixcard .cs{color:var(--ink3)}
+.fixcard .fic{background:var(--g100)}
+.fixcard .fl{background:var(--bg)}
+.fixcard .li{color:var(--ink3)}.fixcard .li.run,.fixcard .li.done{color:var(--ink)}
+.fixcard .pend{border-color:var(--line)}
+.fixcard .btn.light{background:var(--g900);color:#fff}
+.fixcard .btn.sec2{background:none;box-shadow:none;color:var(--ink2);text-decoration:underline;font-weight:400;font-size:14px;min-height:36px}
+/* steps */
+.lrow.cur .lnum{background:var(--g900)}
+.sbtn{min-height:40px;border-radius:20px}
+.sbtn.q{text-decoration:underline;font-weight:400}
+/* in progress + home */
+.ipcard{border-color:#E3E6EB}
 </style>
 </head>
 <body>
 <div class="stage">
   <div class="device"><div class="statusbar"><span>Pine Labs</span><span>4G · 82%</span></div><div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative"></div></div>
   <aside class="notes">
-    <span class="v">v5 · 3 Dec · review feedback</span>
+    <span class="v">v5.1 · 3 Dec · UI clean-up</span>
+    <h3>New in v5.1</h3>
+    <ul>
+      <li>Same flows as v5, with the component library applied: context divider, answered questions fade, grey answer chips, full-width main buttons, one white card style, small status tags instead of banners.</li>
+    </ul>
     <h3>New in v5</h3>
     <ul>
       <li><b>Device only.</b> Payments, Settlement and Account are removed from Log a complaint.</li>
@@ -506,7 +564,7 @@ async function diagnose(){
 async function unreachable(){
   await bot('I <b>couldn\'t reach your device</b>. It needs internet for the check.',{err:true});
   await bot('Turn on WiFi or mobile data, then try again.');
-  const a = await ask({type:'pills',items:[{t:'Try again',go:true},...(C.issue.steps?[{t:'Skip to steps I can do'}]:[]),{t:'Raise support ticket',ticket:true}]}); me(a);
+  const a = await ask({type:'act',items:[{t:'Try again'},...(C.issue.steps?[{t:'Skip to steps I can do',sec:true}]:[]),{t:'Raise a request instead'}]}); me(a);
   if (a==='Try again'){ if(await diagnose()) return afterDiagnosis(); return; }
   C.found=['Device not reachable for a health check'];
   if (a.startsWith('Skip')){ const r=await merchantSteps(); return r?resolved():escalate(); }
@@ -549,11 +607,11 @@ async function restart(){
   const it=C.issue;
   if (it.restart==='remote'){
     await bot('Let\'s try a <b>restart</b>. It takes about a minute and you can\'t take payments meanwhile. Afterwards, open <b>Help &amp; Support</b> to continue.');
-    const a = await ask({type:'pills',items:[{t:'Restart now',go:true},{t:'Not now'}]}); me(a);
+    const a = await ask({type:'act',items:[{t:'Restart now'},{t:'Not now'}]}); me(a);
     if (a!=='Restart now') return false;
   } else {
     await bot('Hold the <b>power button for 10 seconds</b> until the device restarts. Afterwards, open <b>Help &amp; Support</b> to continue.');
-    const a = await ask({type:'pills',items:[{t:'Okay, restarting',go:true},{t:'I can\'t do this'}]}); me(a);
+    const a = await ask({type:'act',items:[{t:'Okay, restarting'},{t:'I can\'t do this'}]}); me(a);
     if (a!=='Okay, restarting') return false;
   }
   C.done.push('Device restarted');
@@ -601,7 +659,7 @@ async function gone(){
 async function verify(after){
   const v=C.issue.verify, r=RUN;
   if (v==='print'){
-    const a = await ask({type:'pills',items:[{t:'Print a test slip',go:true}]}); me(a);
+    const a = await ask({type:'act',items:[{t:'Print a test slip'}]}); me(a);
     const k=card({type:'check',rows:[{l:'Printing test slip',st:'run'}]}); await sleep(1500); guard(r);
     const ok=!sim('simFix'); k.rows[0]={l:'Test slip',r:ok?'Printed clearly':'Came out blank',bad:!ok,st:'done'}; k.time=now(); render();
     if (ok){ C.fixedBy=after==='fix'?'Fix it for me':'Your steps'; await bot('The test slip <b>printed clearly</b>.'); return gone(); }
@@ -632,7 +690,7 @@ async function verify(after){
     if (ok){ C.fixedBy='Fix it for me'; await bot('Your device is <b>back online</b>.'); return gone(); }
     return false;
   }
-  await bot(after==='restart'?'Is it working normally now?':'Is it working now?');
+  await bot(after==='restart'?'Is it working normally now?':'Is it working now?',{q:true});
   const a = await ask({type:'pills',items:[{t:'It\'s working now',go:true},{t:'Still having problem'}]}); me(a);
   if (a.startsWith('It\'s working')){ C.fixedBy = after==='restart'?'Restart':after==='fix'?'Fix it for me':'Your steps'; return true; }
   return false;
@@ -698,7 +756,7 @@ async function resolved(){
   return endPills();
 }
 async function endPills(){
-  const a = await ask({type:'pills',items:[{t:'Done',go:true},{t:'Need help with something else'}]}); me(a);
+  const a = await ask({type:'act',items:[{t:'Done'},{t:'Need help with something else'}]}); me(a);
   if (a==='Done') return goHome();
   start();
 }
@@ -729,8 +787,8 @@ async function direct(){
 }
 async function touchTest(attempt){
   if (attempt===1){
-    await bot('Let\'s test your touch screen. First, <b>remove any screen guard</b> and wipe the screen with a dry cloth. Both can stop touch from registering.');
-    await bot('Then <b>6 green spots</b> will appear one by one. Tap each one within 5 seconds. The test starts by itself, so you don\'t need to tap anything if the screen isn\'t responding.');
+    await bot('Let\'s test your touch screen. Before you start:<ol style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Remove any screen guard</li><li>Wipe the screen with a dry cloth</li></ol>');
+    await bot('Then tap each <b>green spot</b> as it appears.');
     C.tried.push('Asked to remove screen guard and wipe screen');
   }
   let a='Run the test again';
@@ -781,7 +839,7 @@ async function pineOne(why){
   await bot(msg);
   card({type:'pineone'});
   if (why==='touch') return; // no further taps possible
-  const a = await ask({type:'pills',items:[{t:'Done'}]}); me(a); goHome();
+  const a = await ask({type:'act',items:[{t:'Done'}]}); me(a); goHome();
 }
 /* ---------- request ---------- */
 const ISSUE_CHIPS = {"Draining fast / low backup": ["Battery lasts less than half a day", "Drops quickly even when not in use", "Drains faster during card payments"], "Not charging / not holding charge": ["Charging icon doesn't appear when plugged in", "Shows charging but the percentage doesn't go up", "Battery drops to 0% within 2–3 hours of a full charge"], "Switches off on battery / sudden shutdown": ["Switches off in the middle of a payment", "Switches off as soon as it's unplugged", "Switches off when the battery is below 30%"], "Swollen / bulging / heating": ["Back cover is bulging or lifting", "Device feels hot even when not in use", "There's a burning smell from the device"], "Charger / adapter not working": ["Charger light doesn't turn on", "Device charges with another charger, not this one", "Charger gets very hot"], "Charger cable damaged": ["Wire is cut or exposed", "Cable sparks or gets hot", "Connector end is broken"], "Cable loose / connection problem": ["Charging stops when the cable moves", "Cable falls out of the port easily", "Charges only at an angle"], "Charging port / pin loose or damaged": ["Port feels loose or wobbly", "Pin inside the port looks bent", "Cable doesn't stay plugged in"], "Charger missing / new charger needed": ["Charger never came with the device", "Charger is lost", "Need a spare charger"], "Touch not working / unresponsive": ["Some parts of the screen don't respond", "Screen responds after a delay", "Screen taps by itself"], "Display not working properly": ["Screen is very dim", "Screen goes dark while in use", "Colours or text look wrong"], "Lines / flicker / dim": ["Lines across the screen", "Screen keeps flickering", "Part of the screen is blank"], "Power button not working": ["Button is stuck and doesn't click", "Button clicks but nothing happens", "Device turns off when the button is touched lightly"], "Screen broken / cracked": ["Screen is cracked but still works", "Screen is cracked and doesn't respond", "Glass is shattered with sharp edges"], "Not printing": ["Nothing comes out after a payment", "Printer makes a noise but no slip comes out", "Prints only sometimes"], "Blank / half / faint print": ["Text is too light to read", "Only half the slip prints", "Slip comes out completely blank"], "Printer error message": ["Shows 'Paper out' with paper loaded", "Shows 'Cover open' with the flap closed", "Error appears after every slip"], "Flap issue / paper roll jam": ["Paper gets stuck inside", "Flap doesn't close properly", "Roller doesn't move the paper"], "Card not reading (not sure which)": ["No card is being read at all", "Card is read only after many tries", "Tap payments also fail"], "Card reader error message": ["Error appears on every card payment", "Error appears and the device restarts", "Error appears only for some cards"], "Hanging / freezing / slow": ["Freezes during a payment", "Payment app takes long to open", "Screen stops responding until a restart"], "Auto restart / reboot": ["Restarts in the middle of a payment", "Restarts several times a day", "Restarts when it gets hot"], "App crash": ["App closes during a payment", "App closes as soon as it opens", "App crashes after printing the slip"], "Device broken / cracked": ["Device fell and the body cracked", "Parts inside are exposed", "Device still works but is damaged"], "Base / stand / flap broken": ["Base or stand is broken", "Printer flap is broken", "Device doesn't sit firmly"], "Water / burn damage": ["Liquid spilled on the device", "Device has burn marks", "Device got wet in the rain"], "Internet not connected": ["No internet at all", "Internet drops during payments", "Works on WiFi but not on SIM"], "Printer damaged": ["Printer cover is broken", "Printer part is loose or missing", "Printer stopped working after a fall"], "Not able to insert card in slot": ["Card doesn't go into the slot", "Something is stuck in the slot", "Card goes in only partly"], "Weak / slow internet": ["Payments take long to go through", "Payments time out", "Internet is slow at certain times of day"], "Tap / contactless not working": ["Tap payments don't go through", "Card isn't detected when tapped", "Only phone or watch payments fail"], "Chip / swipe not working": ["Chip cards show 'Card read error'", "Swiped cards are not read", "Works for some cards, fails for others"]};
@@ -881,7 +939,7 @@ function renderCard(m, active){
        return `<div class="lrow ${cls}"><span class="lnum">${num}</span><div style="flex:1"><div class="lt">${esc(s.t)}</div><div class="ld">${esc(s.d)}</div>${res}${act}</div></div>`;}).join('')}</div></div>`; }
    case 'danger': return `<div class="danger"><div class="ct">${ic('alert',20,'#B3261E',2.4)}Stop using it now</div>${m.items.map(x=>`<div class="x">${ic('close',14,'#B3261E',2.6)}${esc(x)}</div>`).join('')}</div>`;
    case 'notice': return `<div class="notice ${m.kind}">${ic(m.kind==='warn'?'alert':'info',18)}<span>${esc(m.text)}</span></div>`;
-   case 'tmap': { const f=m.res.filter(x=>x==='f').length; return `<div class="card" style="flex-direction:row;align-items:center;gap:14px"><div class="tmap">${m.res.map(r=>`<i class="${r==='p'?'p':'f'}">${ic(r==='p'?'check':'close',14,r==='p'?'#1E8E4F':'#B3261E',2.8)}</i>`).join('')}</div><div><div class="ct">Touch test</div><div class="cs">${6-f} of 6 spots responded<br>${m.time}</div></div></div>`; }
+   case 'tmap': { const f=m.res.filter(x=>x==='f').length; return `<div class="card" style="flex-direction:row;align-items:center;gap:14px"><div class="tmap">${m.res.map(r=>`<i class="${r==='p'?'p':'f'}">${ic(r==='p'?'check':'close',14,r==='p'?'#1E8E4F':'#B3261E',2.8)}</i>`).join('')}</div><div style="flex:1"><div class="ct">Touch test</div><div class="cs">${6-f} of 6 responded · ${m.time}</div></div><span class="tag ${f?'bad':'ok'}">${f?'Failed':'Passed'}</span></div>`; }
    case 'summary': return `<div class="card">${caseRows().map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join('')}${C.priority?`<div class="notice warn" style="padding:8px 10px">${ic('alert',16)}<span>Marked urgent</span></div>`:''}</div>`;
    case 'ticket': { const r=m.r; return `<div class="card"><div class="okhead">${m.existing?`<span class="okic" style="background:var(--blue50)">${ic('ticket',18,'#1F4FB8')}</span>`:`<span class="okic">${ic('check',20,'#1E8E4F',2.8)}</span>`}<div style="flex:1"><div class="ct">${esc(r.name)}</div><div class="cs">${esc(r.id)} · <span style="color:${m.existing?'#1F4FB8':'#1E7A45'};font-weight:600">Open</span>${r.priority?' · Urgent':''}</div></div>${`<button class="goreq" aria-label="View in My requests" data-act="myreq:${esc(r.id)}">${ic('arrowur',18,'#1A2133',2)}</button>`}</div>
        <div class="kv"><span class="k">Sent to</span><span class="v">${esc(r.team)}</span></div></div>`; }
@@ -894,11 +952,12 @@ function renderCard(m, active){
 function renderPrompt(p){
   if (!p) return '';
   if (p.type==='list') return `<div class="olist m">${p.items.map((x,i)=> x.hdr ? `<div class="ohdr">${esc(x.hdr)}</div>` : `<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,17,x.muted?'#5A6580':'#1E8E4F')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#8A93A8')}</button>`).join('')}</div>`;
+  if (p.type==='pills' && p.auto) return `<div class="act m"><button class="btn primary" style="position:relative;overflow:hidden" data-act="pill:0"><span style="position:absolute;left:0;top:0;bottom:0;width:${Math.round((15-p.auto)/15*100)}%;background:rgba(255,255,255,.14);transition:width 1s linear"></span><span style="position:relative">${esc((typeof p.items[0]==='string'?p.items[0]:p.items[0].t))} · ${p.auto}s</span></button><div class="cs" style="text-align:center">Starts by itself if the screen doesn't respond</div></div>`;
   if (p.type==='pills') return `<div class="pills m">${p.items.map((x,i)=>{ x=typeof x==='string'?{t:x}:x; return `<button class="pill ${x.go?'go':''} ${x.ticket?'ticket':''} ${x.cancel?'cancel':''}" data-act="pill:${i}">${x.ticket?ic('ticket',15):''}${esc(x.t)}${p.auto&&i===0?` <span style="opacity:.7;font-weight:400">· starts in ${p.auto}s</span>`:''}${x.d?`<span style="font-weight:400;opacity:.65">· ${x.d}</span>`:''}</button>`;}).join('')}</div>`;
   if (p.type==='act') return `<div class="act m"><button class="btn primary" data-act="pill:0">${esc(p.items[0].t)}</button>${p.items[1]?(p.items[1].sec?`<button class="btn sec" style="width:100%;min-height:48px" data-act="pill:1">${esc(p.items[1].t)}</button>`:`<button class="qlink" data-act="pill:1">${esc(p.items[1].t)}</button>`):''}${p.items[2]?`<button class="qlink" style="padding-top:0" data-act="pill:2">${esc(p.items[2].t)}</button>`:''}</div>`;
   if (p.type==='checklist') return `<div class="card m"><div class="cl">${p.items.map((t,i)=>`<button class="clrow ${p.sel.includes(i)?'on':''}" data-act="cl:${i}" role="checkbox" aria-checked="${p.sel.includes(i)}"><span class="cbox">${p.sel.includes(i)?ic('check',13,'#fff',3):''}</span>${esc(t)}</button>`).join('')}</div>
      <div class="btnrow"><button class="btn sec" data-act="cl:none">None of these</button><button class="btn primary" data-act="cl:ok" ${p.sel.length?'':'disabled'}>Confirm</button></div></div>`;
-  if (p.type==='desc') return `<div class="card m">${p.chips.length?'<div class="cs">Pick the closest match, or write your own.</div>':''}<div class="pills">${p.chips.map((t,i)=>`<button class="pill ${p.val.includes(t)?'chipon':''}" aria-pressed="${p.val.includes(t)}" data-act="chip:${i}" style="min-height:34px;font-size:13px;text-align:left;padding:6px 12px">${esc(t)}</button>`).join('')}</div>
+  if (p.type==='desc') return `<div class="card m">${p.chips.length?'<div class="cs">Pick the closest match, or write your own.</div>':''}<div class="pills">${p.chips.map((t,i)=>`<button class="pill nochev ${p.val.includes(t)?'chipon':''}" aria-pressed="${p.val.includes(t)}" data-act="chip:${i}" style="min-height:34px;font-size:13px;text-align:left;padding:6px 12px">${esc(t)}</button>`).join('')}</div>
      <textarea id="desc" class="inp" rows="3" style="height:auto;padding:10px 12px;font-size:14px;letter-spacing:0;resize:none" placeholder="${esc(p.ph)}" aria-describedby="dh">${esc(p.val)}</textarea>
      <div class="cs" id="dh">${esc(p.help)}</div>
      <button class="btn primary" data-act="desc" ${p.val.trim().length>=10?'':'disabled'}>Continue</button></div>`;
@@ -963,10 +1022,11 @@ function renderLayer(){
   return '';
 }
 function render(){
+  let lastQ=-1; T.forEach((m,i)=>{ if(m.k==='bot'&&m.q) lastQ=i; }); if(!PROMPT) lastQ=T.length;
   const msgs = T.map((m,idx)=>{
     const A = idx>=SEEN?'m':'';
     if (m.k==='typing') return `<div class="${A}"><div class="typing"><i></i><i></i><i></i></div></div>`;
-    if (m.k==='bot') return `<div class="${A} bot ${m.err?'err':''} ${m.q?'q':''}">${m.html}</div>`;
+    if (m.k==='bot') return `<div class="${A} bot ${m.err?'err':''} ${m.q?'q':''} ${m.q&&idx<lastQ?'past':''}">${m.html}</div>`;
     if (m.k==='me') return `<div class="${A} me">${m.edit?`<button data-act="edit:${idx}" aria-label="Change answer: ${esc(m.text)}">${esc(m.text)}${ic('edit',13,'#8A93A8')}</button>`:`<div>${esc(m.text)}</div>`}</div>`;
     if (m.k==='divider') return `<div class="${A} divider">${esc(m.text)}</div>`;
     if (m.k==='card') return `<div class="${A}">${renderCard(m, PROMPT && PROMPT.card===m)}</div>`;
@@ -989,7 +1049,7 @@ function render(){
   const oldTh = app.querySelector('.thread'); const oldTop = oldTh ? oldTh.scrollTop : 0;
   const cat = CATS.find(c=>c.id===C.cat), subN = C.sub ? (C.cat==='device'?DEVICE[C.sub].n:NONDEV[C.cat].subs[C.sub].n) : 'Something else';
   app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div>
-   <div class="thread ${(PROMPT&&PROMPT.lift)||C.lift?'lift':''}" role="log" aria-live="polite"><div class="pinned"><span style="width:28px;height:28px;border-radius:8px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(C.sub?DEVICE[C.sub].ic:'more',15,'#1E8E4F')}</span><div class="pt"><b>${esc(subN)}</b></div><button class="linkbtn" data-act="to-pick">Change</button></div>${msgs}${inline}</div>${renderLayer()}`;
+   <div class="thread ${(PROMPT&&PROMPT.lift)||C.lift?'lift':''}" role="log" aria-live="polite"><div class="ctx"><span>${esc(subN)} · <button data-act="to-pick">Change</button></span></div>${msgs}${inline}</div>${renderLayer()}`;
   SEEN=T.length; LASTP=PROMPT;
   const th=app.querySelector('.thread'); th.scrollTop=oldTop;
   if (th.scrollHeight-th.clientHeight-oldTop>4) requestAnimationFrame(()=>th.scrollTo({top:th.scrollHeight,behavior:'smooth'}));
