@@ -948,9 +948,7 @@ function renderHome(){
 let HOMETOAST='';
 function inProgress(){ const S=SESSION; if(!S) return '';
   const K=KIND[S.kind]||KIND.pay;
-  return `<div class="ipcard"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:flex-start"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">${esc(K.q)}</div></div></div>
-   <div class="chips"><button class="chipb" data-act="ip:ok">${esc(K.ok)} <span style="color:var(--ink3)">↪</span></button><button class="chipb" data-act="ip:fail">${esc(K.fail)} <span style="color:var(--ink3)">↪</span></button></div>
-   <div style="display:flex;justify-content:space-between;align-items:center"><button class="qlink" style="padding:2px 0;font-size:13px" data-act="ip:open">Open the conversation</button><span class="cs">Open until ${esc(S.until)}</span></div></div>`; }
+  return `<button class="ipcard" data-act="ip:open" style="text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:center"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">${esc(K.q)}</div></div>${ic('right',18,'#8A93A8')}</div></button>`; }
 function renderLayer(){
   const L=LAYER; if(!L) return '';
   if (L.type==='tt'){ const done=L.res.filter(Boolean).length;
