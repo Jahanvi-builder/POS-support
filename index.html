@@ -205,6 +205,7 @@ input,textarea{font-family:inherit;color:inherit}
     <ul>
       <li><b>Device only.</b> Payments, Settlement and Account are removed from Log a complaint.</li>
       <li><b>Try a payment, then come back.</b> No ₹1 test transactions. After a card reader fix, the merchant is asked to try a real card payment. The fix waits as an <b>In progress</b> card on Help &amp; Support until they answer, or closes after 24 hours. If it failed, they say how the card was used (chip, swipe or tap), which goes into the request.</li>
+      <li><b>One open conversation at a time,</b> only for fixes that need waiting: card reader (try a payment), <b>Update tonight</b> (24 hours count from the 11 PM install), and battery draining, sudden shutdown and auto restart (watch for a day). Starting another one asks before closing the first. Everything else finishes in one sitting.</li>
       <li><b>Pick up where you left off.</b> Choosing the same issue again resumes the open fix instead of re-running the check.</li>
       <li><b>Wi-Fi first</b> before a firmware update, and a <b>restart warning</b> before it starts.</li>
       <li><b>Contact number</b> is typed in, never pre-filled, and can be anyone who will answer. Change number and resend on the code step.</li>
@@ -218,6 +219,8 @@ input,textarea{font-family:inherit;color:inherit}
     <h3>Try</h3>
     <ul>
       <li>Card reader › Chip / swipe not working (leave, then use the In progress card)</li>
+      <li>Card reader › Tap / contactless › Update tonight instead</li>
+      <li>Battery &amp; charging › Draining fast (then start a card reader fix to see the replace check)</li>
       <li>Display and touch › Touch not working</li>
       <li>Printer › Not printing</li>
       <li>Power &amp; charging › Charger not working</li>
@@ -232,7 +235,8 @@ input,textarea{font-family:inherit;color:inherit}
       <label><input type="checkbox" id="simFw"> Card reader firmware is up to date</label>
       <label><input type="checkbox" id="simData" checked> Device is on mobile data (no Wi-Fi)</label>
     </div>
-    <button id="simDay" class="pill" style="margin-bottom:12px;font-size:13px;min-height:34px" disabled>24 hours pass (auto-close open fix)</button>
+    <button id="simDay" class="pill" style="margin-bottom:6px;font-size:13px;min-height:34px" disabled>Time is up (close the open fix)</button>
+    <p style="font-size:12px;color:var(--ink3);margin:0 0 12px">Counts as "closed, not confirmed", not as fixed.</p>
     <p style="font-size:12px;color:var(--ink3)">OTP: any 4 digits · 0000 shows the wrong-code state.</p>
   </aside>
 </div>
@@ -539,9 +543,10 @@ async function firmware(){
   return verify('fix');
 }
 async function scheduleTonight(){
-  await bot('Okay. I\'ll install it <b>tonight at 11 PM</b>. Keep the device on the charger. Tomorrow, try a card payment, and if it still fails, come back and I\'ll raise a request with everything we\'ve tried.'); C.done.push('Firmware update scheduled for tonight');
-  const b = await ask({type:'act',items:[{t:'Done'},{t:'Raise a request now instead'}]}); me(b);
-  if (b==='Done'){ C.watch=true; return true; } C.forceTicket=true; return false;
+  await bot('Okay. I\'ll install it <b>tonight at 11 PM</b>. Keep the device on the charger. Tomorrow, try a card payment and come back to Help &amp; Support to tell us how it went.'); C.done.push('Firmware update scheduled for tonight');
+  const b = await ask({type:'act',items:[{t:'Okay'},{t:'Raise a request now instead'}]}); me(b);
+  if (b==='Okay') return payOutcome('tonight', true);
+  C.forceTicket=true; return false;
 }
 /* Restart: chat resumes after boot */
 async function restart(){
@@ -613,9 +618,12 @@ async function verify(after){
   if (v==='later'){
     await bot('This one takes a little time to show. Keep using the device as normal.');
     const a = await ask({type:'pills',items:[{t:'Okay, I\'ll keep an eye on it'},{t:'It\'s still happening'}]}); me(a);
-    if (a.startsWith('Okay')){ await bot('If it happens again, come back here and raise a request with everything we\'ve tried.');
-      const b = await ask({type:'pills',items:[{t:'Done',go:true},{t:'Raise a request now instead'}]}); me(b);
-      if (b==='Done'){ C.watch=true; return true; } C.forceTicket=true; return false; }
+    if (a.startsWith('Okay')){ await bot('Come back to Help &amp; Support and tell us if it happens again. If it does, I\'ll raise a request with everything we\'ve tried.');
+      const b = await ask({type:'act',items:[{t:'Okay'},{t:'Raise a request now instead'}]}); me(b);
+      if (b!=='Okay'){ C.forceTicket=true; return false; }
+      const out = await waitFor('watch');
+      if (out==='open'){ await bot('Is it still happening?',{q:true}); const c = await ask({type:'pills',items:[{t:'No, it\'s fine now',go:true},{t:'Yes, still happening'}]}); me(c); if (c.startsWith('No')){ C.fixedBy=C.done.length?'Fix':'Your steps'; return true; } }
+      C.found=(C.found||[]).concat(['Still happening after a day of normal use']); return false; }
     return false;
   }
   if (v==='charge'||v==='net'){
@@ -633,8 +641,13 @@ async function verify(after){
 
 /* ---------- Try a real payment, then come back ---------- */
 function syncDay(){ const b=document.getElementById('simDay'); if(b) b.disabled=!SESSION; }
-function leave(dest){ return new Promise(res=>{
-  SESSION={run:RUN,T,C,resolve:res,sub:C.sub,title:DEVICE[C.sub].n+' fix',icon:DEVICE[C.sub].ic,started:now()};
+const KIND={
+  pay:{q:'Did your card payment work?',ok:'It worked',fail:'Still not working'},
+  tonight:{q:'Update installs tonight at 11 PM. Try a card payment tomorrow.',ok:'It worked',fail:'Still not working'},
+  watch:{q:'Is it still happening?',ok:'It\'s fine now',fail:'Still happening'}};
+function leave(kind){ return new Promise(res=>{
+  const n=new Date(), until = kind==='tonight' ? '11 PM tomorrow' : n.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' tomorrow';
+  SESSION={run:RUN,T,C,resolve:res,kind,until,sub:C.sub,title:(C.sub==='card'?'Card reader':DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now()};
   T=[]; PROMPT=null; LAYER=null; SEEN=0;
   VIEW='home';
   syncDay(); render(); }); }
@@ -647,11 +660,15 @@ async function tryPayment(){
   const first = !C.payTries; C.payTries=(C.payTries||0)+1;
   await bot(first ? 'Done. <b>Try a card payment now</b>, it should work. Come back to Help &amp; Support to tell us how it went.' : '<b>Try a card payment again.</b> If it still doesn\'t work, come back and I\'ll raise a request with everything we\'ve tried.');
   const a = await ask({type:'act',items:[{t:'Okay'}]}); me(a);
-  const out = await leave('home');
+  return payOutcome('pay', first);
+}
+async function payOutcome(kind, first){
+  const out = await waitFor(kind);
+  if (kind==='tonight'){ C.done=C.done.filter(x=>!/scheduled/.test(x)); C.done.push('Firmware updated overnight'); }
   if (out==='open'){
     await bot('Did the card payment go through?',{q:true});
     const b = await ask({type:'pills',items:[{t:'Yes, it worked',go:true},{t:'No, it failed'}]}); me(b);
-    if (b.startsWith('Yes')){ C.fixedBy = C.done.includes('Firmware updated')?'Firmware update':first?'Fix':'Your steps'; return true; }
+    if (b.startsWith('Yes')){ C.fixedBy = C.done.some(x=>/Firmware updated/.test(x))?'Firmware update':first?'Fix':'Your steps'; return true; }
   }
   await bot('How was the card used when it failed?',{q:true});
   const M={'Inserted (chip)':'chip','Swiped':'swipe','Tapped':'tap'};
@@ -660,6 +677,17 @@ async function tryPayment(){
   C.found = (C.found||[]).filter(x=>!/^Card payment/.test(x)).concat([`Card payment failed (${how}) after ${C.tried.length?'the steps':'the fix'}`]);
   const modes=C.issue.modes||[]; C.modeOnly = M[m] && modes.length>1 ? [M[m]] : null;
   return false;
+}
+/* One open conversation at a time: ask before replacing it */
+async function waitFor(kind){
+  if (SESSION){
+    const old=SESSION;
+    await bot(`You have a <b>${esc(old.title.toLowerCase())}</b> waiting for your answer. Starting this one will close it.`);
+    const a = await ask({type:'act',items:[{t:'Continue'},{t:'Go to '+old.title.toLowerCase()}]}); me(a);
+    if (a!=='Continue'){ resumeSession('open'); throw 'stale'; }
+    closeSession('Replaced by a new fix');
+  }
+  return leave(kind);
 }
 
 /* ---------- endings ---------- */
@@ -919,9 +947,10 @@ function renderHome(){
 }
 let HOMETOAST='';
 function inProgress(){ const S=SESSION; if(!S) return '';
-  return `<div class="ipcard"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:flex-start"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">Started ${esc(S.started)} · Did your card payment work?</div></div></div>
-   <div class="chips"><button class="chipb" data-act="ip:ok">It worked <span style="color:var(--ink3)">↪</span></button><button class="chipb" data-act="ip:fail">Still not working <span style="color:var(--ink3)">↪</span></button></div>
-   <button class="qlink" style="align-self:flex-start;padding:2px 0;font-size:13px" data-act="ip:open">Open the conversation</button></div>`; }
+  const K=KIND[S.kind]||KIND.pay;
+  return `<div class="ipcard"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:flex-start"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">${esc(K.q)}</div></div></div>
+   <div class="chips"><button class="chipb" data-act="ip:ok">${esc(K.ok)} <span style="color:var(--ink3)">↪</span></button><button class="chipb" data-act="ip:fail">${esc(K.fail)} <span style="color:var(--ink3)">↪</span></button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center"><button class="qlink" style="padding:2px 0;font-size:13px" data-act="ip:open">Open the conversation</button><span class="cs">Open until ${esc(S.until)}</span></div></div>`; }
 function renderLayer(){
   const L=LAYER; if(!L) return '';
   if (L.type==='tt'){ const done=L.res.filter(Boolean).length;
@@ -1017,7 +1046,7 @@ document.getElementById('simOpen').addEventListener('change',e=>{
   else REQS.splice(0,REQS.length);
   if (VIEW==='home'||VIEW==='reqs') render();
 });
-document.getElementById('simDay').addEventListener('click',()=>{ if(!SESSION) return; closeSession('No failed payment in 24 hours'); if(VIEW==='flow'||VIEW==='resumeask') VIEW='home'; HOMETOAST='24 hours passed with no failed card payment, so the open fix closed as resolved.'; if(VIEW==='home'||VIEW==='pick') render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},3500); });
+document.getElementById('simDay').addEventListener('click',()=>{ if(!SESSION) return; const t=SESSION.title; closeSession('Closed after 24 hours, not confirmed'); if(VIEW==='flow'||VIEW==='resumeask') VIEW='home'; HOMETOAST=`Your ${t.toLowerCase()} closed after 24 hours.`; if(VIEW==='home'||VIEW==='pick') render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},3500); });
 goHome();
 </script>
 </body>
