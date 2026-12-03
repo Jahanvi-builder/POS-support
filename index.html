@@ -516,7 +516,7 @@ async function deviceFix(){
   for (const x of k.items){ x.st='run'; render(); await sleep(1100); guard(r); x.st='done'; C.done.push(x.t); render(); }
   k.state='done'; render();
   await bot(it.fixes.length>1?`Done. I've applied <b>${it.fixes.length} fixes</b>.`:`Done. I've <b>${esc(it.fixes[0].charAt(0).toLowerCase()+it.fixes[0].slice(1))}</b>.`);
-  if (it.tips){ await bot('A couple of things can help too. You know your shop best, so these are up to you:'); card({type:'tips',tips:it.tips}); }
+  if (it.tips){ await bot('These can help too:'); card({type:'tips',tips:it.tips}); }
   return verify('fix');
 }
 /* Firmware: disruptive, Now / After closing */
@@ -660,7 +660,7 @@ async function tryPayment(){
 
 /* ---------- endings ---------- */
 async function declined(){
-  await bot('Okay. Nothing was changed on your device and no request was raised. You can come back and run the fix any time.');
+  await bot('Okay. You can come back and run the fix any time.');
   return endPills();
 }
 async function resolved(){
@@ -679,10 +679,10 @@ async function escalate(){
   if (C.modeOnly && !C.passedButNot){ const A={chip:'Inserting',swipe:'Swiping',tap:'Tapping'}; C.reason = `${C.modeOnly.map(m=>A[m]).join(' and ')} still fails while the other methods work, so that part of the card reader needs a hardware check. I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.`; return confirmTicket(); }
   if (C.fwOk && !C.passedButNot){ C.reason = `Since the firmware is up to date and cards still aren't being read, the card reader needs a hardware check. I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.`; return confirmTicket(); }
   if (C.forceTicket){ C.reason = `Okay, I'll raise a request now so the <b>${teamOf(C.issue.route)}</b> can take over.`; return confirmTicket(); }
-  if (C.skippedFix && !C.done.length && !C.tried.length){ C.reason = `Since the fix wasn't run, I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.${C.issue.checks?' I\'ll attach the device report, so you won\'t need to explain again.':''}`; return confirmTicket(); }
+  if (C.skippedFix && !C.done.length && !C.tried.length){ C.reason = `Since the fix wasn't run, I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.${C.issue.checks?'':''}`; return confirmTicket(); }
   if (C.couldnt && !C.done.length){ C.reason = `Since the steps couldn't be done on your side, I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.`; return confirmTicket(); }
   if (C.passedButNot){ C.reason = `The device check passed, but you still see the problem. I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can look at it.`; return confirmTicket(); }
-  C.reason = `Since ${last} didn't solve it, I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.${C.issue.checks?' I\'ll attach the device report, so you won\'t need to explain again.':''}`;
+  C.reason = `Since ${last} didn't solve it, I'll raise a request so the <b>${teamOf(C.issue.route)}</b> can take over.${C.issue.checks?'':''}`;
   return confirmTicket();
 }
 async function safety(){
@@ -724,7 +724,6 @@ async function touchTest(attempt){
   C.found=[`${fail} of 6 touch spots didn't respond`];
   if (fail===6){ C.tried.push('Touch test: no spot responded'); return pineOne('touch'); }
   const lift = res[4]==='f' || res[5]==='f';
-  if (lift) T.push({k:'bot',html:'<span style="font-size:12px;color:var(--ink2)">Options moved up, where your screen still responds.</span>'});
   if (attempt===1){
     await bot(`<b>${fail} spot${fail>1?'s':''} didn't respond</b>. Let's run the test once more to be sure.`);
     const b = await ask({type:'act',lift,items:[{t:'Run the test again'},{t:'Still not working? Raise a request'}]});
@@ -791,7 +790,7 @@ async function confirmTicket(auto){
   const EX = {device:"e.g. The screen shows 'Error 23' when I start a sale", transaction:"e.g. A customer paid ₹1,200 by UPI but it isn't in my sales", settlement:"e.g. Yesterday's settlement amount doesn't match my sales", account:"e.g. I was charged a fee I don't recognise"};
   await bot(ch.length?'What exactly is happening?':'Tell us what\'s going wrong',{q:true});
   const d = await ask({type:'desc',chips:ch,val:C.desc||'',ph: ch.length?'Pick the closest match above, or write your own':(EX[C.cat]||EX.device),
-    help: ch.length?'Required. The technician reads this before calling you.':'Required. Say what you see and when it happens, so the team can call you prepared.'}); C.desc=d; me(d);
+    help: ch.length?'Required':'Required'}); C.desc=d; me(d);
   await bot('I\'ll create a support request with these details:');
   card({type:'summary'});
   const a = await ask({type:'act',items:[{t:'Create request'},{t:'Cancel'}]}); me(a);
@@ -844,7 +843,7 @@ function renderCard(m, active){
      return `<div class="fixcard ${m.state}"><div class="fh"><span class="fic">${ic(m.state==='done'?'check':'bolt',16,m.state==='done'?'#003323':'#50D387',2.4)}</span><div style="flex:1"><div class="ct">${title}</div><div class="cs">${esc(sub)}</div></div></div>
      <div class="fl">${m.items.map(x=>`<div class="li ${x.st}">${x.st==='run'?'<span class="spin" style="border-color:#2E5A48;border-top-color:#50D387"></span>':x.st==='done'?ic('check',16,'#50D387',2.8):'<span class="pend"></span>'}<span>${esc(x.t)}</span></div>`).join('')}</div>
      ${offer?`<div class="btnrow"><button class="btn sec2" data-act="card:no">Not now</button><button class="btn light" style="flex:2" data-act="card:yes">${ic('bolt',16,'#003323',2.4)}Fix it for me</button></div>`:''}</div>`; }
-   case 'tips': return `<div class="card">${m.tips.map(([i,t,d])=>`<div style="display:flex;gap:10px"><span style="width:32px;height:32px;border-radius:9px;background:var(--amber50);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(i,16,'#8A5A00')}</span><div><div style="font-size:14px;font-weight:600">${esc(t)}</div><div class="cs">${esc(d)}</div></div></div>`).join('')}<div class="cs" style="border-top:1px solid var(--line2);padding-top:8px">Suggestions only. Nothing is changed on your device.</div></div>`;
+   case 'tips': return `<div class="card">${m.tips.map(([i,t,d])=>`<div style="display:flex;gap:10px"><span style="width:32px;height:32px;border-radius:9px;background:var(--amber50);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(i,16,'#8A5A00')}</span><div><div style="font-size:14px;font-weight:600">${esc(t)}</div><div class="cs">${esc(d)}</div></div></div>`).join('')}</div>`;
    case 'ledger': { const n=m.steps.filter(s=>s.st==='ok').length;
      return `<div class="card"><div class="ch"><div class="ct" style="flex:1">Steps to try</div><div class="cs">${n} of ${m.steps.length} done</div></div><div class="ledger">${m.steps.map((s,i)=>{
        const cls = s.st==='checking'?'cur':s.st; const num = s.st==='ok'?ic('check',14,'#fff',3):s.st==='no'?ic('close',13,'#5A6580',3):s.st==='lock'?ic('lock',12,'#8A93A8',2.4):i+1;
@@ -956,9 +955,9 @@ function render(){
   if (VIEW==='home'){ app.innerHTML=renderHome(); return; }
   if (VIEW==='reqs'){ app.innerHTML=renderReqs(null,'home'); return; }
   if (VIEW==='p1'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Use PineOne on your phone when this terminal's screen isn't responding or it won't turn on.</div>${P1CARD()}</div>`; return; }
-  if (VIEW==='p1nd'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Payment, settlement and account issues are now handled on <b>PineOne</b>, where you can see your transactions and settlements and raise a complaint with the details attached.</div>${P1CARD('nd')}<div class="cs">Don't have PineOne access? Ask the business owner to add you, or to raise it from their phone.</div></div>`; return; }
+  if (VIEW==='p1nd'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Payment, settlement and account issues are now handled on <b>PineOne</b>.</div>${P1CARD('nd')}<div class="cs">Don't have PineOne access? Ask the business owner to add you, or to raise it from their phone.</div></div>`; return; }
   if (VIEW==='pay') { app.innerHTML = renderPay(); return; }
-  if (VIEW==='resumeask'){ const S=SESSION; app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div><div class="thread"><div class="bot">You were fixing this at <b>${esc(S.started)}</b>${S.C.done&&S.C.done.length?` (${esc(S.C.done.join(', ').toLowerCase())})`:''}. There's no need to check the device again.</div><div class="act"><button class="btn primary" data-act="ip:open">Continue where you left off</button><button class="qlink" data-act="ip:restart">Start again</button></div></div>`; return; }
+  if (VIEW==='resumeask'){ const S=SESSION; app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div><div class="thread"><div class="bot">You were fixing this at <b>${esc(S.started)}</b>.</div><div class="act"><button class="btn primary" data-act="ip:open">Continue where you left off</button><button class="qlink" data-act="ip:restart">Start again</button></div></div>`; return; }
   if (VIEW==='pick'){
     const before={}; app.querySelectorAll('.tab').forEach(t=>before[t.dataset.act]=t.getBoundingClientRect().left);
     app.innerHTML = renderPicker();
@@ -1018,7 +1017,7 @@ app.addEventListener('click', e=>{
   if (a==='resend'){ p.sent=Date.now(); return otpTimer(); }
   if (a==='otp'){ const c=[...app.querySelectorAll('[data-otp]')].map(i=>i.value).join(''); if(c.length<4){ PROMPT_ERR='Enter all 4 digits'; return render(); } PROMPT=null; return p.resolve(c); }
 });
-function syncDesc(){ const ta=document.getElementById('desc'), b=app.querySelector('[data-act="desc"]'), h=document.getElementById('dh'); if(!ta||!b) return; const n=ta.value.trim().length; b.disabled=n<10; h.textContent = n<10 ? PROMPT.help : (PROMPT.chips.length?'Thanks, that helps the technician come prepared.':'Thanks, that helps the team come prepared.'); app.querySelectorAll('[data-act^="chip:"]').forEach(b2=>{ const on=ta.value.includes(PROMPT.chips[+b2.dataset.act.split(':')[1]]); b2.classList.toggle('chipon',on); b2.setAttribute('aria-pressed',on); }); h.style.color = n<10 ? '' : 'var(--g700)'; if(PROMPT) PROMPT.val=ta.value; }
+function syncDesc(){ const ta=document.getElementById('desc'), b=app.querySelector('[data-act="desc"]'), h=document.getElementById('dh'); if(!ta||!b) return; const n=ta.value.trim().length; b.disabled=n<10; h.textContent = n<10 ? PROMPT.help : (PROMPT.chips.length?'Thanks':'Thanks'); app.querySelectorAll('[data-act^="chip:"]').forEach(b2=>{ const on=ta.value.includes(PROMPT.chips[+b2.dataset.act.split(':')[1]]); b2.classList.toggle('chipon',on); b2.setAttribute('aria-pressed',on); }); h.style.color = n<10 ? '' : 'var(--g700)'; if(PROMPT) PROMPT.val=ta.value; }
 app.addEventListener('input', e=>{ if(e.target.id==='desc') return syncDesc(); const d=e.target.dataset.otp; if(d==null) return; e.target.value=e.target.value.replace(/\D/g,''); if(e.target.value&&+d<3) app.querySelector(`[data-otp="${+d+1}"]`).focus(); });
 app.addEventListener('keydown', e=>{ const d=e.target.dataset.otp; if(d!=null&&e.key==='Backspace'&&!e.target.value&&+d>0) app.querySelector(`[data-otp="${+d-1}"]`).focus(); });
 document.getElementById('simOpen').addEventListener('change',e=>{
