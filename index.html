@@ -204,7 +204,7 @@ input,textarea{font-family:inherit;color:inherit}
     <h3>New in v5</h3>
     <ul>
       <li><b>Device only.</b> Payments, Settlement and Account are removed from Log a complaint. Those issues go to PineOne (row under the device list, and the QR on Help &amp; Support).</li>
-      <li><b>Try a payment, then come back.</b> No ₹1 test transactions. After a card reader fix, the merchant takes a real payment. A fix in progress waits as an <b>In progress</b> card on Help &amp; Support, and the payment result screen offers "Continue fixing" if it fails.</li>
+      <li><b>Try a payment, then come back.</b> No ₹1 test transactions. After a card reader fix, the merchant is asked to try a real card payment. The fix waits as an <b>In progress</b> card on Help &amp; Support until they answer, or closes after 24 hours. If it failed, they say how the card was used (chip, swipe or tap), which goes into the request.</li>
       <li><b>Pick up where you left off.</b> Choosing the same issue again resumes the open fix instead of re-running the check.</li>
       <li><b>Wi-Fi first</b> before a firmware update, and a <b>restart warning</b> before it starts.</li>
       <li><b>Contact number</b> is typed in, never pre-filled, and can be anyone who will answer. Change number and resend on the code step.</li>
@@ -212,13 +212,12 @@ input,textarea{font-family:inherit;color:inherit}
     </ul>
     <h3>Assumed feasible</h3>
     <ul>
-      <li>The app can read the next card payment's result on this device.</li>
-      <li>It can tell Wi-Fi from mobile data and open Wi-Fi settings.</li>
+            <li>It can tell Wi-Fi from mobile data and open Wi-Fi settings.</li>
       <li>The fix session survives a reboot and leaving the app.</li>
     </ul>
     <h3>Try</h3>
     <ul>
-      <li>Card reader › Chip / swipe not working (try with "Next card payment fails" on and off)</li>
+      <li>Card reader › Chip / swipe not working (leave, then use the In progress card)</li>
       <li>Display and touch › Touch not working</li>
       <li>Printer › Not printing</li>
       <li>Power &amp; charging › Charger not working</li>
@@ -228,7 +227,7 @@ input,textarea{font-family:inherit;color:inherit}
     <div class="sim">
       <label><input type="checkbox" id="simOpen"> Merchant has open requests (one raised on PineOne)</label>
       <label><input type="checkbox" id="simOff"> Device can't be reached</label>
-      <label><input type="checkbox" id="simFix"> Fixes don't solve it / next card payment fails</label>
+      <label><input type="checkbox" id="simFix"> Fixes don't solve it</label>
       <label><input type="checkbox" id="simTouch"> Touch screen fully dead</label>
       <label><input type="checkbox" id="simFw"> Card reader firmware is up to date</label>
       <label><input type="checkbox" id="simData" checked> Device is on mobile data (no Wi-Fi)</label>
@@ -407,7 +406,7 @@ const fmtD = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year
 const fmtEta = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function stampReq(r){ const n=new Date(); r.created=r.created||fmtD(n); if(!r.etaAt){ const e=new Date(n.getTime()+24*3600e3); e.setMinutes(0,0,0); r.etaAt=fmtEta(e);} return r; }
 let REQBACK='home';
-let SESSION=null, PAYSTATE=null;
+let SESSION=null;
 const sim = k => document.getElementById(k).checked;
 const now = () => new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
@@ -637,24 +636,29 @@ function syncDay(){ const b=document.getElementById('simDay'); if(b) b.disabled=
 function leave(dest){ return new Promise(res=>{
   SESSION={run:RUN,T,C,resolve:res,sub:C.sub,title:DEVICE[C.sub].n+' fix',icon:DEVICE[C.sub].ic,started:now()};
   T=[]; PROMPT=null; LAYER=null; SEEN=0;
-  if (dest==='pay'){ PAYSTATE={st:'enter'}; VIEW='pay'; } else VIEW='home';
+  VIEW='home';
   syncDay(); render(); }); }
-function resumeSession(outcome){ const S=SESSION; if(!S) return; SESSION=null; syncDay(); PAYSTATE=null;
+function resumeSession(outcome){ const S=SESSION; if(!S) return; SESSION=null; syncDay();
   RUN=S.run; T=S.T; C=S.C; PROMPT=null; LAYER=null; VIEW='flow'; SEEN=T.length;
   T.push({k:'divider',text:'Back · '+now()}); render(); S.resolve(outcome); }
 function closeSession(why){ const S=SESSION; if(!S) return; SESSION=null; syncDay(); RESOLVED.push({name:S.title,why,at:now()}); }
 const RESOLVED=[];
 async function tryPayment(){
   const first = !C.payTries; C.payTries=(C.payTries||0)+1;
-  await bot(first ? 'Done. <b>Try a card payment now</b>, it should work. If it doesn\'t, come back here and we\'ll take it from there.' : 'Done. <b>Try a card payment again.</b> If it still fails, I\'ll raise a request with everything we\'ve tried.');
-  const a = await ask({type:'act',items:[{t:'Go to payments'},{t:'I\'ll check later'}]}); me(a);
-  const out = await leave(a==='Go to payments'?'pay':'home');
+  await bot(first ? 'Done. <b>Try a card payment now</b>, it should work. Come back to Help &amp; Support to tell us how it went.' : '<b>Try a card payment again.</b> If it still doesn\'t work, come back and I\'ll raise a request with everything we\'ve tried.');
+  const a = await ask({type:'act',items:[{t:'Okay'}]}); me(a);
+  const out = await leave('home');
   if (out==='open'){
     await bot('Did the card payment go through?',{q:true});
     const b = await ask({type:'pills',items:[{t:'Yes, it worked',go:true},{t:'No, it failed'}]}); me(b);
     if (b.startsWith('Yes')){ C.fixedBy = C.done.includes('Firmware updated')?'Firmware update':first?'Fix':'Your steps'; return true; }
-  } else await bot('That card payment <b>didn\'t go through</b>.');
-  C.found = (C.found||[]).filter(x=>!/^Card payment/.test(x)).concat([`Card payment failed after ${C.tried.length?'the steps':'the fix'}`]);
+  }
+  await bot('How was the card used when it failed?',{q:true});
+  const M={'Inserted (chip)':'chip','Swiped':'swipe','Tapped':'tap'};
+  const m = await ask({type:'pills',items:[{t:'Inserted (chip)'},{t:'Swiped'},{t:'Tapped'},{t:'All of these'}]}); me(m);
+  const how = M[m]?m.split(' ')[0].toLowerCase():'chip, swipe and tap';
+  C.found = (C.found||[]).filter(x=>!/^Card payment/.test(x)).concat([`Card payment failed (${how}) after ${C.tried.length?'the steps':'the fix'}`]);
+  const modes=C.issue.modes||[]; C.modeOnly = M[m] && modes.length>1 ? [M[m]] : null;
   return false;
 }
 
@@ -889,15 +893,6 @@ const P1CARD = (v) => `<div class="card"><div class="ch">${ic('phone',18,'#1E8E4
   <div style="display:flex;gap:14px;align-items:center"><div class="qr" aria-label="QR code to open PineOne">${Array.from({length:49},(_,i)=>`<i style="background:${[0,1,2,7,9,14,15,16,4,5,6,11,13,18,19,20,28,29,30,35,37,42,43,44,24,17,31,39,46,22,26,33].includes(i)?'#2C3448':'transparent'}"></i>`).join('')}</div>
   <div class="cs" style="flex:1">Scan with your phone camera to open PineOne.</div></div>
   <ol class="p1steps"><li>Open the <b>PineOne</b> app on your phone</li><li>Go to <b>Help &amp; Support</b></li><li>Tap <b>Log a complaint</b> and choose ${v==='nd'?'your issue':'this issue'}</li></ol></div>`;
-function renderPay(){ const P=PAYSTATE;
-  const bar=`<div class="appbar"><button class="iconbtn" data-act="payhome" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Sale</div></div>`;
-  if (P.st==='enter') return `${bar}<div class="pay"><div class="paybox"><div class="cs">Amount</div><div class="amt">₹ 450.00</div><div class="cs" style="max-width:240px">Insert, tap or swipe the customer's card</div>${ic('card',56,'#1E8E4F',1.6)}</div><div style="padding:16px"><button class="btn primary" style="width:100%;min-height:48px" data-act="paycard">Simulate customer's card</button></div></div>`;
-  if (P.st==='run') return `${bar}<div class="pay"><div class="paybox"><span class="spin" style="width:36px;height:36px;border-width:3px"></span><div class="ct">Processing…</div><div class="cs">Don't remove the card</div></div></div>`;
-  if (P.st==='ok') return `${bar}<div class="pay"><div class="paybox"><span class="res" style="background:var(--g100)">${ic('check',32,'#1E8E4F',2.8)}</span><div class="amt" style="font-size:26px">₹ 450.00</div><div class="ct">Payment successful</div><div class="cs">Approval code 381204</div></div>${P.toast?`<div style="padding:0 16px"><div class="htoast" style="display:flex;gap:8px;align-items:center">${ic('check',16,'#50D387',2.6)}Card reader is working again. We've closed your fix.</div></div>`:''}<div style="padding:16px"><button class="btn primary" style="width:100%;min-height:48px" data-act="payhome">Done</button></div></div>`;
-  return `${bar}<div class="pay"><div class="paybox"><span class="res" style="background:var(--red50)">${ic('close',30,'#B3261E',2.8)}</span><div class="ct" style="font-size:17px">Payment failed</div><div class="cs">Card not read (error CR-12). The customer was not charged.</div></div>
-    <div style="padding:0 16px 8px"><div class="card" style="gap:8px"><div class="ct" style="font-size:13px">Still having trouble with the card reader?</div><button class="btn primary" style="min-height:44px" data-act="ip:fail">Continue fixing</button></div></div>
-    <div style="padding:8px 16px 16px"><button class="btn sec" style="width:100%" data-act="paycard">Try the card again</button></div></div>`;
-}
 function renderReqs(hl,back){
   const ST={open:['Open','clock','#1F4FB8'],progress:['In progress','spin2','#1F4FB8'],incomplete:['Diagnostics incomplete','alert','#B54708'],closed:['Resolved and closed','check','#1E7A45']};
   const st=(k)=>{const [t,i,c]=ST[k]; return `<span class="rst" style="color:${c}">${ic(i,15,c,2.2)}${t}</span>`;};
@@ -924,7 +919,7 @@ function renderHome(){
 }
 let HOMETOAST='';
 function inProgress(){ const S=SESSION; if(!S) return '';
-  return `<div class="ipcard"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:flex-start"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">Started ${esc(S.started)} · Did the card payment go through?</div></div></div>
+  return `<div class="ipcard"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:flex-start"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">Started ${esc(S.started)} · Did your card payment work?</div></div></div>
    <div class="chips"><button class="chipb" data-act="ip:ok">It worked <span style="color:var(--ink3)">↪</span></button><button class="chipb" data-act="ip:fail">Still not working <span style="color:var(--ink3)">↪</span></button></div>
    <button class="qlink" style="align-self:flex-start;padding:2px 0;font-size:13px" data-act="ip:open">Open the conversation</button></div>`; }
 function renderLayer(){
@@ -956,7 +951,6 @@ function render(){
   if (VIEW==='reqs'){ app.innerHTML=renderReqs(null,'home'); return; }
   if (VIEW==='p1'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Use PineOne on your phone when this terminal's screen isn't responding or it won't turn on.</div>${P1CARD()}</div>`; return; }
   if (VIEW==='p1nd'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Payment, settlement and account issues are now handled on <b>PineOne</b>.</div>${P1CARD('nd')}<div class="cs">Don't have PineOne access? Ask the business owner to add you, or to raise it from their phone.</div></div>`; return; }
-  if (VIEW==='pay') { app.innerHTML = renderPay(); return; }
   if (VIEW==='resumeask'){ const S=SESSION; app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div><div class="thread"><div class="bot">You were fixing this at <b>${esc(S.started)}</b>.</div><div class="act"><button class="btn primary" data-act="ip:open">Continue where you left off</button><button class="qlink" data-act="ip:restart">Start again</button></div></div>`; return; }
   if (VIEW==='pick'){
     const before={}; app.querySelectorAll('.tab').forEach(t=>before[t.dataset.act]=t.getBoundingClientRect().left);
@@ -991,8 +985,6 @@ app.addEventListener('click', e=>{
   if (a==='ip'){ if(!SESSION) return; if(v==='ok'){ closeSession('Merchant confirmed the payment went through'); HOMETOAST='Great, marked as fixed. No request was raised.'; VIEW='home'; render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},3000); return; }
     if(v==='restart'){ const sub=SESSION.sub; SESSION=null; syncDay(); return openSub('device',sub,true); }
     return resumeSession(v==='fail'?'fail':'open'); }
-  if (a==='payhome'){ if(PAYSTATE&&PAYSTATE.st==='fail'&&SESSION){} PAYSTATE=null; return goHome(); }
-  if (a==='paycard'){ PAYSTATE.st='run'; render(); setTimeout(()=>{ if(!PAYSTATE) return; const ok=!sim('simFix'); PAYSTATE.st=ok?'ok':'fail'; if(ok&&SESSION){ PAYSTATE.toast=true; closeSession('Card payment went through after the fix'); } render(); },1400); return; }
   if (a==='wifi' && LAYER && LAYER.type==='wifi'){ if(+v===0){ LAYER.on=true; render(); } return; }
   if (a==='wifiback' && LAYER && LAYER.type==='wifi') return LAYER.done();
   if (a==='tab'){ if(TAB===v) return; TAB=v; SWAP=true; return render(); }
