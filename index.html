@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>POS Help & Support — v4 prototype</title>
+<title>POS Help & Support — v5 prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -180,6 +180,19 @@ input,textarea{font-family:inherit;color:inherit}
 .boot .logo{font-size:20px;font-weight:700;color:#CFE9DA}
 .poshome{background:var(--bg)}
 .tile{background:#fff;border-radius:12px;height:72px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink3)}
+.act{display:flex;flex-direction:column;gap:4px}
+.act .btn{width:100%;min-height:48px;border-radius:24px;font-size:15px}
+.qlink{border:none;background:none;color:var(--ink2);font-size:14px;text-decoration:underline;padding:8px;align-self:center}
+.ipcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.iptag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--amber50);color:var(--amber);align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipb{border:none;background:var(--line2);border-radius:20px;padding:10px 14px;font-size:14px;font-weight:500;display:inline-flex;gap:6px;align-items:center}
+.chipb:active{background:var(--line)}
+.pay{flex:1;display:flex;flex-direction:column;background:var(--bg)}
+.paybox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.amt{font-size:34px;font-weight:700;color:var(--ink)}
+.res{width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center}
+.wifi{background:#fff}.wrow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line2);border-left:none;border-right:none;border-top:none;background:#fff;width:100%;text-align:left;font-size:15px}
 .notif{margin:12px;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:14px;display:flex;flex-direction:column;gap:10px;animation:in .35s}
 </style>
 </head>
@@ -187,39 +200,40 @@ input,textarea{font-family:inherit;color:inherit}
 <div class="stage">
   <div class="device"><div class="statusbar"><span>Pine Labs</span><span>4G · 82%</span></div><div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative"></div></div>
   <aside class="notes">
-    <span class="v">v4 · 26 Nov Help &amp; Support home + My Requests</span>
-    <h3>New in v4</h3>
+    <span class="v">v5 · 3 Dec · review feedback</span>
+    <h3>New in v5</h3>
     <ul>
-      <li>Help &amp; Support home: Request Callback and the Help &amp; Support (call / WhatsApp / email) option are removed. A PineOne QR replaces them.</li>
-      <li>With an open request, My Requests moves to the top with a count. Without one, Log a Complaint is on top.</li>
-      <li>My Requests shows the expected resolution time on open requests (placeholder until the data feed is ready).</li>
+      <li><b>Device only.</b> Payments, Settlement and Account are removed from Log a complaint. Those issues go to PineOne (row under the device list, and the QR on Help &amp; Support).</li>
+      <li><b>Try a payment, then come back.</b> No ₹1 test transactions. After a card reader fix, the merchant takes a real payment. A fix in progress waits as an <b>In progress</b> card on Help &amp; Support, and the payment result screen offers "Continue fixing" if it fails.</li>
+      <li><b>Pick up where you left off.</b> Choosing the same issue again resumes the open fix instead of re-running the check.</li>
+      <li><b>Wi-Fi first</b> before a firmware update, and a <b>restart warning</b> before it starts.</li>
+      <li><b>Contact number</b> is typed in, never pre-filled, and can be anyone who will answer. Change number and resend on the code step.</li>
+      <li><b>One clear next step.</b> Touch test and request summary: one main button, the rest as a quiet link.</li>
     </ul>
-    <h3>How it works</h3>
+    <h3>Assumed feasible</h3>
     <ul>
-      <li>Category tabs and sub-categories on one screen.</li>
-      <li>From the issue onwards, each answer stays on screen and the next step appears below it. Your selection stays pinned at the top.</li>
-      <li>Fix before request: the request only appears once fixes run out, or straight away for safety and damage.</li>
-      <li>Your steps: all shown up front, each one unlocks after you confirm the one before. The device checks itself where it can.</li>
-      <li>Restart: you come back to the same screen after the device boots.</li>
+      <li>The app can read the next card payment's result on this device.</li>
+      <li>It can tell Wi-Fi from mobile data and open Wi-Fi settings.</li>
+      <li>The fix session survives a reboot and leaving the app.</li>
     </ul>
     <h3>Try</h3>
     <ul>
-      <li>Device › Power &amp; Charging › Charger not working</li>
-      <li>Device › Device hanging / restarting › Hanging</li>
-      <li>Device › Printer › Not printing</li>
-      <li>Device › Card reader › Chip card</li>
-      <li>Device › Display and touch › Touch not working</li>
-      <li>Device › Battery › Swollen</li>
-      <li>Settlement › Settlement credit</li>
+      <li>Card reader › Chip / swipe not working (try with "Next card payment fails" on and off)</li>
+      <li>Display and touch › Touch not working</li>
+      <li>Printer › Not printing</li>
+      <li>Power &amp; charging › Charger not working</li>
+      <li>Battery › Swollen</li>
     </ul>
     <h3>Simulate</h3>
     <div class="sim">
       <label><input type="checkbox" id="simOpen"> Merchant has open requests (one raised on PineOne)</label>
       <label><input type="checkbox" id="simOff"> Device can't be reached</label>
-      <label><input type="checkbox" id="simFix"> Fixes don't solve it</label>
+      <label><input type="checkbox" id="simFix"> Fixes don't solve it / next card payment fails</label>
       <label><input type="checkbox" id="simTouch"> Touch screen fully dead</label>
       <label><input type="checkbox" id="simFw"> Card reader firmware is up to date</label>
+      <label><input type="checkbox" id="simData" checked> Device is on mobile data (no Wi-Fi)</label>
     </div>
+    <button id="simDay" class="pill" style="margin-bottom:12px;font-size:13px;min-height:34px" disabled>24 hours pass (auto-close open fix)</button>
     <p style="font-size:12px;color:var(--ink3)">OTP: any 4 digits · 0000 shows the wrong-code state.</p>
   </aside>
 </div>
@@ -382,10 +396,7 @@ const SHORTCUTS = [
 const ISSUE_VISIBLE = 6;
 
 const CATS = [
- {id:'device',n:'Device',d:'Battery, charging, printer, screen, card reader',ic:'device'},
- {id:'transaction',n:'Payment / Transaction',d:'Card, UPI / QR, EMI, disputes',ic:'txn'},
- {id:'settlement',n:'Settlement',d:'Money not credited, batch, reports',ic:'bank'},
- {id:'account',n:'Accounts, services & charges',d:'Paper rolls, charges, add-ons, login',ic:'user'}
+ {id:'device',n:'Device',d:'Battery, charging, printer, screen, card reader',ic:'device'}
 ];
 
 /* ============================ CHAT ENGINE ============================ */
@@ -396,6 +407,7 @@ const fmtD = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year
 const fmtEta = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function stampReq(r){ const n=new Date(); r.created=r.created||fmtD(n); if(!r.etaAt){ const e=new Date(n.getTime()+24*3600e3); e.setMinutes(0,0,0); r.etaAt=fmtEta(e);} return r; }
 let REQBACK='home';
+let SESSION=null, PAYSTATE=null;
 const sim = k => document.getElementById(k).checked;
 const now = () => new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
@@ -410,7 +422,8 @@ async function go(fn){ try{ await fn(); }catch(e){ if(e!=='stale') throw e; } }
 
 function start(){ SEEN=0; RUN++; T=[]; PROMPT=null; C={}; LAYER=null; VIEW='pick'; render(); }
 function goHome(){ SEEN=0; RUN++; T=[]; PROMPT=null; C={}; LAYER=null; VIEW='home'; render(); }
-function openSub(cat, sub){
+function openSub(cat, sub, fresh){
+  if (!fresh && SESSION && SESSION.sub===sub){ VIEW='resumeask'; return render(); }
   SEEN=0; RUN++; T=[]; PROMPT=null; LAYER=null; C={cat}; VIEW='flow';
   if (sub==='other'){ render(); return go(somethingElse); }
   C.sub=sub; render(); go(()=>pickIssue());
@@ -461,7 +474,7 @@ async function runIssue(){
 async function afterDiagnosis(){
   const it=C.issue;
   if (it.fixes){ const r=await deviceFix(); if(r==='declined') return declined(); if(r) return resolved(); if(C.forceTicket) return escalate(); }
-  if (it.update && C.fwOk){ await bot((it.modes||[]).length>1?'No update is needed. Let\'s check the card reader with <b>₹1 test transactions</b>.':'No update is needed. Let\'s check the card reader with a <b>₹1 test transaction</b>.'); const r=await verify('test'); if(r) return resolved(); }
+  if (it.update && C.fwOk){ await bot('The firmware is up to date, so no update is needed.'); }
   else if (it.update){ const r=await firmware(); if(r) return resolved(); if(C.forceTicket) return escalate(); }
   if (it.restart){ const r=await restart(); if(r) return resolved(); if(C.forceTicket) return escalate(); }
   if (it.steps){ const r=await merchantSteps(); if(r) return resolved(); }
@@ -509,17 +522,27 @@ async function deviceFix(){
 /* Firmware: disruptive, Now / After closing */
 async function firmware(){
   const r=RUN;
-  await bot('A <b>firmware update</b> should fix this. It takes about 5 minutes and you can\'t take payments while it runs.');
-  card({type:'notice',kind:'warn',text:'Keep the charger connected and WiFi on until it finishes.'});
-  const a = await ask({type:'pills',items:[{t:'Update now',go:true},{t:'After I close for the day'}]}); me(a);
-  if (a!=='Update now'){ await bot('Okay. I\'ll install it <b>tonight at 11 PM</b>. If cards still don\'t work tomorrow, come back and I\'ll raise a request with everything we\'ve tried.'); C.done.push('Firmware update scheduled for tonight');
-    const b = await ask({type:'pills',items:[{t:'Done',go:true},{t:'Raise a request now instead'}]}); me(b);
-    if (b==='Done'){ C.watch=true; return true; } C.forceTicket=true; return false; }
-  const k = card({type:'fix',title:'Updating firmware',items:[{t:'Downloading update',st:'wait'},{t:'Installing',st:'wait'},{t:'Restarting the card reader',st:'wait'}],state:'run'});
+  await bot('A <b>firmware update</b> should fix this. It\'s about <b>40 MB</b>.');
+  if (sim('simData') && !C.wifi){
+    card({type:'notice',kind:'info',text:'You\'re on mobile data. Connect to Wi-Fi to save your data plan.'});
+    const w = await ask({type:'act',items:[{t:'Connect to Wi-Fi'},{t:'Use mobile data (about 40 MB)',sec:true},{t:'Update tonight instead'}]}); me(w);
+    if (w==='Connect to Wi-Fi'){ await new Promise(res=>{ LAYER={type:'wifi',on:false,done:()=>{ LAYER=null; render(); res(); }}; render(); }); guard(r); C.wifi=true; T.push({k:'divider',text:'Connected to Sharma Stores Wi-Fi · '+now()}); render(); }
+    else if (w.startsWith('Update tonight')) return scheduleTonight();
+  }
+  await bot('Your device will <b>restart</b> to install it. It takes about <b>3 minutes</b> and you can\'t take payments meanwhile. You\'ll come back to this screen after it restarts.');
+  const a = await ask({type:'act',items:[{t:'Update now'},{t:'Update tonight instead'}]}); me(a);
+  if (a!=='Update now') return scheduleTonight();
+  const k = card({type:'fix',title:'Updating firmware',items:[{t:'Downloading update',st:'wait'},{t:'Installing',st:'wait'}],state:'run'});
   for (const x of k.items){ x.st='run'; render(); await sleep(1000); guard(r); x.st='done'; render(); }
-  k.state='done'; k.title='Firmware updated'; C.done.push('Firmware updated'); render();
-  await bot((C.issue.modes||[]).length>1?'Firmware updated. Let\'s check the card reader with <b>₹1 test transactions</b>.':'Firmware updated. Let\'s check the card reader with a <b>₹1 test transaction</b>.');
+  k.state='done'; k.title='Firmware installed'; render();
+  await reboot(); guard(r);
+  C.done.push('Firmware updated'); T.push({k:'divider',text:'Device restarted · firmware updated · '+now()}); render();
   return verify('fix');
+}
+async function scheduleTonight(){
+  await bot('Okay. I\'ll install it <b>tonight at 11 PM</b>. Keep the device on the charger. Tomorrow, try a card payment, and if it still fails, come back and I\'ll raise a request with everything we\'ve tried.'); C.done.push('Firmware update scheduled for tonight');
+  const b = await ask({type:'act',items:[{t:'Done'},{t:'Raise a request now instead'}]}); me(b);
+  if (b==='Done'){ C.watch=true; return true; } C.forceTicket=true; return false;
 }
 /* Restart: chat resumes after boot */
 async function restart(){
@@ -581,21 +604,7 @@ async function verify(after){
     if (ok){ C.fixedBy=after==='fix'?'Fix it for me':'Your steps'; await bot('The test slip <b>printed clearly</b>.'); return gone(); }
     await bot('The test slip <b>came out blank</b>.'); return false;
   }
-  if (v==='txn'){
-    const modes = C.issue.modes||['chip'], L={chip:'Insert (chip)',swipe:'Swipe (magstripe)',tap:'Tap (contactless)'}, A={chip:'Insert',swipe:'Swipe',tap:'Tap'};
-    const a = await ask({type:'pills',items:[{t:modes.length>1?'Start ₹1 tests':'Start ₹1 test',go:true}]}); me(a);
-    await bot(modes.length>1?`Let's test each way of reading a card. Follow the prompts on the device: <b>${modes.map(m=>A[m].toLowerCase()).join(', then ')}</b> any card.`:`<b>${A[modes[0]]}</b> any card on the device now.`,{fast:true});
-    const k=card({type:'check',title:modes.length>1?'₹1 test transactions':'₹1 test transaction',rows:modes.map(m=>({l:L[m],st:'wait'}))}); const fails=[];
-    for (let i=0;i<modes.length;i++){ k.rows[i].st='run'; render(); await sleep(1400); guard(r);
-      const bad = sim('simFix') && modes[i]===(C.issue.failMode||modes[0]); if(bad) fails.push(modes[i]);
-      k.rows[i]={l:L[modes[i]],r:bad?'Card not read':'Approved · ₹1 refunded',bad,st:'done'}; render(); }
-    k.time=now(); render();
-    if (!fails.length){ C.fixedBy=C.done.includes('Firmware updated')?'Firmware update':after==='steps'?'Your steps':after==='test'?'Card reader is working again':'Fix it for me';
-      await bot(modes.length>1?'All test transactions <b>went through</b>. The ₹1 amounts are refunded automatically.':'The test transaction <b>went through</b>. The ₹1 is refunded automatically.'); return gone(); }
-    C.found = (C.found||[]).filter(x=>!/test:/.test(x)).concat([`₹1 test: ${fails.map(m=>A[m].toLowerCase()).join(', ')} failed`]);
-    C.modeOnly = modes.length>1 && fails.length<modes.length ? fails : null;
-    await bot(modes.length>1?`<b>${fails.map(m=>A[m]).join(', ')}</b> still ${fails.length>1?'don\'t':'doesn\'t'} work. ${C.modeOnly?'The other methods are fine.':''}`:'The card reader <b>still couldn\'t read the card</b>.'); return false;
-  }
+  if (v==='txn') return tryPayment();
   if (v==='speed'){
     const k=card({type:'check',rows:[{l:'Speed test',st:'run'}]}); await sleep(1800); guard(r);
     const ok=!sim('simFix'); k.rows[0]={l:'Speed test',r:ok?'6.2 Mbps (good)':'0.3 Mbps (still slow)',bad:!ok,st:'done'}; k.time=now(); render();
@@ -620,6 +629,32 @@ async function verify(after){
   await bot(after==='restart'?'Is it working normally now?':'Is it working now?');
   const a = await ask({type:'pills',items:[{t:'It\'s working now',go:true},{t:'Still having problem'}]}); me(a);
   if (a.startsWith('It\'s working')){ C.fixedBy = after==='restart'?'Restart':after==='fix'?'Fix it for me':'Your steps'; return true; }
+  return false;
+}
+
+/* ---------- Try a real payment, then come back ---------- */
+function syncDay(){ const b=document.getElementById('simDay'); if(b) b.disabled=!SESSION; }
+function leave(dest){ return new Promise(res=>{
+  SESSION={run:RUN,T,C,resolve:res,sub:C.sub,title:DEVICE[C.sub].n+' fix',icon:DEVICE[C.sub].ic,started:now()};
+  T=[]; PROMPT=null; LAYER=null; SEEN=0;
+  if (dest==='pay'){ PAYSTATE={st:'enter'}; VIEW='pay'; } else VIEW='home';
+  syncDay(); render(); }); }
+function resumeSession(outcome){ const S=SESSION; if(!S) return; SESSION=null; syncDay(); PAYSTATE=null;
+  RUN=S.run; T=S.T; C=S.C; PROMPT=null; LAYER=null; VIEW='flow'; SEEN=T.length;
+  T.push({k:'divider',text:'Back · '+now()}); render(); S.resolve(outcome); }
+function closeSession(why){ const S=SESSION; if(!S) return; SESSION=null; syncDay(); RESOLVED.push({name:S.title,why,at:now()}); }
+const RESOLVED=[];
+async function tryPayment(){
+  const first = !C.payTries; C.payTries=(C.payTries||0)+1;
+  await bot(first ? 'Done. <b>Try a card payment now</b>, it should work. If it doesn\'t, come back here and we\'ll take it from there.' : 'Done. <b>Try a card payment again.</b> If it still fails, I\'ll raise a request with everything we\'ve tried.');
+  const a = await ask({type:'act',items:[{t:'Go to payments'},{t:'I\'ll check later'}]}); me(a);
+  const out = await leave(a==='Go to payments'?'pay':'home');
+  if (out==='open'){
+    await bot('Did the card payment go through?',{q:true});
+    const b = await ask({type:'pills',items:[{t:'Yes, it worked',go:true},{t:'No, it failed'}]}); me(b);
+    if (b.startsWith('Yes')){ C.fixedBy = C.done.includes('Firmware updated')?'Firmware update':first?'Fix':'Your steps'; return true; }
+  } else await bot('That card payment <b>didn\'t go through</b>.');
+  C.found = (C.found||[]).filter(x=>!/^Card payment/.test(x)).concat([`Card payment failed after ${C.tried.length?'the steps':'the fix'}`]);
   return false;
 }
 
@@ -679,7 +714,7 @@ async function touchTest(attempt){
   const fail = res.filter(x=>x==='f').length;
   if (!fail){
     await bot('All <b>6 spots responded</b>. How is the touch screen now?');
-    const b = await ask({type:'pills',items:[{t:'It\'s working now',go:true},{t:'It\'s slow to respond'},{t:'I have a different issue'},{t:'Raise support ticket',ticket:true}]}); me(b);
+    const b = await ask({type:'pills',items:[{t:'It\'s working now',go:true},{t:'It\'s slow to respond'},{t:'I have a different issue'}]}); me(b);
     if (b.startsWith('It\'s working')){ C.fixedBy='Cleaning the screen'; return resolved(); }
     if (b.startsWith('I have')) return start();
     C.found=[b.startsWith('It\'s slow')?'Touch works but is slow to respond':'Touch test passed'];
@@ -689,11 +724,10 @@ async function touchTest(attempt){
   C.found=[`${fail} of 6 touch spots didn't respond`];
   if (fail===6){ C.tried.push('Touch test: no spot responded'); return pineOne('touch'); }
   const lift = res[4]==='f' || res[5]==='f';
-  if (lift) card({type:'notice',kind:'info',text:'Buttons moved up, because the bottom of the screen isn\'t responding.'});
+  if (lift) T.push({k:'bot',html:'<span style="font-size:12px;color:var(--ink2)">Options moved up, where your screen still responds.</span>'});
   if (attempt===1){
     await bot(`<b>${fail} spot${fail>1?'s':''} didn't respond</b>. Let's run the test once more to be sure.`);
-    const b = await ask({type:'pills',lift,items:[{t:'Run the test again',go:true},{t:'Raise support ticket',ticket:true},{t:'Continue on PineOne'}]});
-    if (b.startsWith('Continue')){ me(b); return pineOne('other'); }
+    const b = await ask({type:'act',lift,items:[{t:'Run the test again'},{t:'Still not working? Raise a request'}]});
     if (b.startsWith('Run')){ PROMPT=null; return touchTest(2); }
     me(b); C.reason=''; return confirmTicket();
   }
@@ -760,14 +794,18 @@ async function confirmTicket(auto){
     help: ch.length?'Required. The technician reads this before calling you.':'Required. Say what you see and when it happens, so the team can call you prepared.'}); C.desc=d; me(d);
   await bot('I\'ll create a support request with these details:');
   card({type:'summary'});
-  const a = await ask({type:'pills',items:[{t:'Create request',ticket:true},{t:'Cancel',cancel:true}]}); me(a);
+  const a = await ask({type:'act',items:[{t:'Create request'},{t:'Cancel'}]}); me(a);
   if (a==='Cancel'){ await bot('Okay, I haven\'t raised anything.'); return endPills(); }
-  await bot('Which number can our team call you on?',{q:true});
-  const num = await ask({type:'phone'}); me('+91 '+num); C.phone='+91 '+num;
-  await bot(`Enter the 4-digit code we sent to <b>${esc(C.phone)}</b>.`);
-  PROMPT_ERR='';
-  for(;;){ const code = await ask({type:'otp'}); if(code!=='0000') break; PROMPT_ERR='That code doesn\'t match. Check the SMS and try again.'; }
-  PROMPT_ERR=''; me('Code entered');
+  for(;;){
+    await bot('Which number should our team call?',{q:true});
+    const num = await ask({type:'phone'}); me('+91 '+num); C.phone='+91 '+num;
+    await bot(`Enter the 4-digit code we sent to <b>${esc(C.phone)}</b>.`);
+    PROMPT_ERR=''; let code;
+    for(;;){ code = await ask({type:'otp'}); if(code==='__change') break; if(code!=='0000') break; PROMPT_ERR='That code doesn\'t match. Check the SMS and try again.'; }
+    PROMPT_ERR='';
+    if (code==='__change'){ me('Change number'); continue; }
+    me('Code entered'); break;
+  }
   return submitTicket();
 }
 async function submitTicket(){
@@ -829,30 +867,38 @@ function renderPrompt(p){
   if (!p) return '';
   if (p.type==='list') return `<div class="olist m">${p.items.map((x,i)=> x.hdr ? `<div class="ohdr">${esc(x.hdr)}</div>` : `<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,17,x.muted?'#5A6580':'#1E8E4F')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#8A93A8')}</button>`).join('')}</div>`;
   if (p.type==='pills') return `<div class="pills m">${p.items.map((x,i)=>{ x=typeof x==='string'?{t:x}:x; return `<button class="pill ${x.go?'go':''} ${x.ticket?'ticket':''} ${x.cancel?'cancel':''}" data-act="pill:${i}">${x.ticket?ic('ticket',15):''}${esc(x.t)}${p.auto&&i===0?` <span style="opacity:.7;font-weight:400">· starts in ${p.auto}s</span>`:''}${x.d?`<span style="font-weight:400;opacity:.65">· ${x.d}</span>`:''}</button>`;}).join('')}</div>`;
+  if (p.type==='act') return `<div class="act m"><button class="btn primary" data-act="pill:0">${esc(p.items[0].t)}</button>${p.items[1]?(p.items[1].sec?`<button class="btn sec" style="width:100%;min-height:48px" data-act="pill:1">${esc(p.items[1].t)}</button>`:`<button class="qlink" data-act="pill:1">${esc(p.items[1].t)}</button>`):''}${p.items[2]?`<button class="qlink" style="padding-top:0" data-act="pill:2">${esc(p.items[2].t)}</button>`:''}</div>`;
   if (p.type==='checklist') return `<div class="card m"><div class="cl">${p.items.map((t,i)=>`<button class="clrow ${p.sel.includes(i)?'on':''}" data-act="cl:${i}" role="checkbox" aria-checked="${p.sel.includes(i)}"><span class="cbox">${p.sel.includes(i)?ic('check',13,'#fff',3):''}</span>${esc(t)}</button>`).join('')}</div>
      <div class="btnrow"><button class="btn sec" data-act="cl:none">None of these</button><button class="btn primary" data-act="cl:ok" ${p.sel.length?'':'disabled'}>Confirm</button></div></div>`;
   if (p.type==='desc') return `<div class="card m">${p.chips.length?'<div class="cs">Pick the closest match, or write your own.</div>':''}<div class="pills">${p.chips.map((t,i)=>`<button class="pill ${p.val.includes(t)?'chipon':''}" aria-pressed="${p.val.includes(t)}" data-act="chip:${i}" style="min-height:34px;font-size:13px;text-align:left;padding:6px 12px">${esc(t)}</button>`).join('')}</div>
      <textarea id="desc" class="inp" rows="3" style="height:auto;padding:10px 12px;font-size:14px;letter-spacing:0;resize:none" placeholder="${esc(p.ph)}" aria-describedby="dh">${esc(p.val)}</textarea>
      <div class="cs" id="dh">${esc(p.help)}</div>
      <button class="btn primary" data-act="desc" ${p.val.trim().length>=10?'':'disabled'}>Continue</button></div>`;
-  if (p.type==='phone') return `<div class="card m"><input class="inp" id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="off"><div class="cs">We'll call you and send updates on this number. Use the one you pick up most often.</div><button class="btn primary" data-act="phone">Send code</button></div>`;
-  if (p.type==='otp') return `<div class="card m"><div class="otp ${PROMPT_ERR?'bad':''}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" data-otp="${i}" aria-label="Digit ${i+1}">`).join('')}</div>${PROMPT_ERR?`<div class="cs" style="color:var(--red)" role="alert">${PROMPT_ERR}</div>`:''}<div class="cs" id="rs"></div><button class="btn primary" data-act="otp">Verify</button></div>`;
+  if (p.type==='phone') return `<div class="card m"><input class="inp" id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="off"><div class="cs">Add a number someone will answer. It can be yours or a staff member's. We'll call and send updates on it.</div><button class="btn primary" data-act="phone">Send code</button></div>`;
+  if (p.type==='otp') return `<div class="card m"><div class="otp ${PROMPT_ERR?'bad':''}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" data-otp="${i}" aria-label="Digit ${i+1}">`).join('')}</div>${PROMPT_ERR?`<div class="cs" style="color:var(--red)" role="alert">${PROMPT_ERR}</div>`:''}<div class="cs" id="rs"></div><button class="btn primary" data-act="otp">Verify</button><button class="qlink" style="padding:2px" data-act="chgnum">Change number</button></div>`;
   return '';
 }
 function renderPicker(){
-  const subs = TAB==='device' ? Object.entries(DEVICE).map(([k,v])=>({k,n:v.n,ic:v.ic,d:(v.issues.some(x=>x.grp)?[...new Set(v.issues.map(x=>x.grp))].join(', '):v.issues.slice(0,3).map(x=>x.n.split(' / ')[0]).join(', '))})) :
-    Object.entries(NONDEV[TAB].subs).map(([k,v])=>({k,n:v.n,ic:v.ic,d:v.issues.slice(0,3).join(', ')}));
-  const short={device:'Device',transaction:'Payments',settlement:'Settlement',account:'Account'};
+  const subs = Object.entries(DEVICE).map(([k,v])=>({k,n:v.n,ic:v.ic,d:(v.issues.some(x=>x.grp)?[...new Set(v.issues.map(x=>x.grp))].join(', '):v.issues.slice(0,3).map(x=>x.n.split(' / ')[0]).join(', '))}));
   return `<div class="appbar"><button class="iconbtn" data-act="home" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div>
-   <div class="tabs" role="tablist">${[...CATS.filter(c=>c.id===TAB),...CATS.filter(c=>c.id!==TAB)].map(c=>`<button class="tab ${TAB===c.id?'on':''}" role="tab" aria-selected="${TAB===c.id}" data-act="tab:${c.id}">${ic(c.ic,16)}${short[c.id]}</button>`).join('')}</div>
-   <div class="picklist"><div class="ph">What's the issue about?</div>
-   <div style="padding:0 16px 16px"><div class="olist">${subs.map(x=>`<button class="orow" data-act="sub:${x.k}"><span class="oi">${ic(x.ic,17,'#1E8E4F')}</span><div style="flex:1;min-width:0"><div class="ot">${esc(x.n)}</div><div class="od" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.d)}</div></div>${ic('right',16,'#8A93A8')}</button>`).join('')}
-   <button class="orow muted" data-act="sub:other"><span class="oi" style="background:var(--line2)">${ic('more',17,'#5A6580')}</span><div class="ot">Something else</div>${ic('right',16,'#8A93A8')}</button></div></div></div>`;
+   <div class="picklist">${SESSION?`<div style="padding:12px 16px 0">${inProgress()}</div>`:''}<div class="ph">What's wrong with your device?</div>
+   <div style="padding:0 16px 12px"><div class="olist">${subs.map(x=>`<button class="orow" data-act="sub:${x.k}"><span class="oi">${ic(x.ic,17,'#1E8E4F')}</span><div style="flex:1;min-width:0"><div class="ot">${esc(x.n)}</div><div class="od" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.d)}</div></div>${ic('right',16,'#8A93A8')}</button>`).join('')}
+   <button class="orow muted" data-act="sub:other"><span class="oi" style="background:var(--line2)">${ic('more',17,'#5A6580')}</span><div class="ot">Something else with the device</div>${ic('right',16,'#8A93A8')}</button></div></div>
+   <div style="padding:0 16px 16px"><button class="orow" data-act="p1nd" style="border:1px solid var(--line);border-radius:12px"><span class="oi" style="background:var(--line2)">${ic('phone',17,'#495678')}</span><div style="flex:1"><div class="ot">Payment, settlement or account issue?</div><div class="od">These are handled on PineOne</div></div>${ic('right',16,'#8A93A8')}</button></div></div>`;
 }
-const P1CARD = () => `<div class="card"><div class="ch">${ic('phone',18,'#1E8E4F')}<div class="ct">Continue on PineOne</div></div>
+const P1CARD = (v) => `<div class="card"><div class="ch">${ic('phone',18,'#1E8E4F')}<div class="ct">Continue on PineOne</div></div>
   <div style="display:flex;gap:14px;align-items:center"><div class="qr" aria-label="QR code to open PineOne">${Array.from({length:49},(_,i)=>`<i style="background:${[0,1,2,7,9,14,15,16,4,5,6,11,13,18,19,20,28,29,30,35,37,42,43,44,24,17,31,39,46,22,26,33].includes(i)?'#2C3448':'transparent'}"></i>`).join('')}</div>
   <div class="cs" style="flex:1">Scan with your phone camera to open PineOne.</div></div>
-  <ol class="p1steps"><li>Open the <b>PineOne</b> app on your phone</li><li>Go to <b>Help &amp; Support</b></li><li>Tap <b>Log a complaint</b> and choose this issue</li></ol></div>`;
+  <ol class="p1steps"><li>Open the <b>PineOne</b> app on your phone</li><li>Go to <b>Help &amp; Support</b></li><li>Tap <b>Log a complaint</b> and choose ${v==='nd'?'your issue':'this issue'}</li></ol></div>`;
+function renderPay(){ const P=PAYSTATE;
+  const bar=`<div class="appbar"><button class="iconbtn" data-act="payhome" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Sale</div></div>`;
+  if (P.st==='enter') return `${bar}<div class="pay"><div class="paybox"><div class="cs">Amount</div><div class="amt">₹ 450.00</div><div class="cs" style="max-width:240px">Insert, tap or swipe the customer's card</div>${ic('card',56,'#1E8E4F',1.6)}</div><div style="padding:16px"><button class="btn primary" style="width:100%;min-height:48px" data-act="paycard">Simulate customer's card</button></div></div>`;
+  if (P.st==='run') return `${bar}<div class="pay"><div class="paybox"><span class="spin" style="width:36px;height:36px;border-width:3px"></span><div class="ct">Processing…</div><div class="cs">Don't remove the card</div></div></div>`;
+  if (P.st==='ok') return `${bar}<div class="pay"><div class="paybox"><span class="res" style="background:var(--g100)">${ic('check',32,'#1E8E4F',2.8)}</span><div class="amt" style="font-size:26px">₹ 450.00</div><div class="ct">Payment successful</div><div class="cs">Approval code 381204</div></div>${P.toast?`<div style="padding:0 16px"><div class="htoast" style="display:flex;gap:8px;align-items:center">${ic('check',16,'#50D387',2.6)}Card reader is working again. We've closed your fix.</div></div>`:''}<div style="padding:16px"><button class="btn primary" style="width:100%;min-height:48px" data-act="payhome">Done</button></div></div>`;
+  return `${bar}<div class="pay"><div class="paybox"><span class="res" style="background:var(--red50)">${ic('close',30,'#B3261E',2.8)}</span><div class="ct" style="font-size:17px">Payment failed</div><div class="cs">Card not read (error CR-12). The customer was not charged.</div></div>
+    <div style="padding:0 16px 8px"><div class="card" style="gap:8px"><div class="ct" style="font-size:13px">Still having trouble with the card reader?</div><button class="btn primary" style="min-height:44px" data-act="ip:fail">Continue fixing</button></div></div>
+    <div style="padding:8px 16px 16px"><button class="btn sec" style="width:100%" data-act="paycard">Try the card again</button></div></div>`;
+}
 function renderReqs(hl,back){
   const ST={open:['Open','clock','#1F4FB8'],progress:['In progress','spin2','#1F4FB8'],incomplete:['Diagnostics incomplete','alert','#B54708'],closed:['Resolved and closed','check','#1E7A45']};
   const st=(k)=>{const [t,i,c]=ST[k]; return `<span class="rst" style="color:${c}">${ic(i,15,c,2.2)}${t}</span>`;};
@@ -866,24 +912,31 @@ function renderHome(){
   const open=REQS.length; const sw=document.getElementById('simOpen'); if(sw) sw.checked=open>0;
   const rows={
     req:`<button class="orow hrow" data-act="reqs"><span class="oic">${ic('ticket',18,'#1E8E4F')}</span><span class="ot">My Requests<span class="od">View all Open and Close Requests</span></span>${open?`<span class="cnt" aria-label="${open} open">${open}</span>`:''}${ic('right',18,'#8A93A8')}</button>`,
-    log:`<button class="orow hrow" data-act="to-pick"><span class="oic">${ic('chat',18,'#1E8E4F')}</span><span class="ot">Log a Complaint<span class="od">Raise Complaints or Requests</span></span>${ic('right',18,'#8A93A8')}</button>`,
+    log:`<button class="orow hrow" data-act="to-pick"><span class="oic">${ic('chat',18,'#1E8E4F')}</span><span class="ot">Log a Complaint<span class="od">Fix a problem with this device</span></span>${ic('right',18,'#8A93A8')}</button>`,
     roll:`<button class="orow hrow" data-act="roll"><span class="oic">${ic('printer',18,'#1E8E4F')}</span><span class="ot">Request Paper Roll</span>${ic('right',18,'#8A93A8')}</button>`};
   const order = open?['req','log','roll']:['log','req','roll'];
   return `<div class="appbar"><button class="iconbtn" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Help & Support</div></div>
    <div style="flex:1;min-height:0;overflow-y:auto;background:var(--bg);padding:12px 16px 16px;display:flex;flex-direction:column;gap:14px">
-    <div class="olist hlist">${order.map(k=>rows[k]).join('')}</div>
-    <div><div class="hsec">Contact support</div><div class="p1qr"><div class="p1qr-code" role="img" aria-label="QR code to open the PineOne app"><svg viewBox="-1 -1 27 27" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/><g fill="#1A2133"><rect x="0" y="0" width="1.04" height="1.04"/><rect x="1" y="0" width="1.04" height="1.04"/><rect x="2" y="0" width="1.04" height="1.04"/><rect x="3" y="0" width="1.04" height="1.04"/><rect x="4" y="0" width="1.04" height="1.04"/><rect x="5" y="0" width="1.04" height="1.04"/><rect x="6" y="0" width="1.04" height="1.04"/><rect x="8" y="0" width="1.04" height="1.04"/><rect x="9" y="0" width="1.04" height="1.04"/><rect x="11" y="0" width="1.04" height="1.04"/><rect x="13" y="0" width="1.04" height="1.04"/><rect x="14" y="0" width="1.04" height="1.04"/><rect x="16" y="0" width="1.04" height="1.04"/><rect x="18" y="0" width="1.04" height="1.04"/><rect x="19" y="0" width="1.04" height="1.04"/><rect x="20" y="0" width="1.04" height="1.04"/><rect x="21" y="0" width="1.04" height="1.04"/><rect x="22" y="0" width="1.04" height="1.04"/><rect x="23" y="0" width="1.04" height="1.04"/><rect x="24" y="0" width="1.04" height="1.04"/><rect x="0" y="1" width="1.04" height="1.04"/><rect x="6" y="1" width="1.04" height="1.04"/><rect x="8" y="1" width="1.04" height="1.04"/><rect x="9" y="1" width="1.04" height="1.04"/><rect x="10" y="1" width="1.04" height="1.04"/><rect x="11" y="1" width="1.04" height="1.04"/><rect x="13" y="1" width="1.04" height="1.04"/><rect x="14" y="1" width="1.04" height="1.04"/><rect x="18" y="1" width="1.04" height="1.04"/><rect x="24" y="1" width="1.04" height="1.04"/><rect x="0" y="2" width="1.04" height="1.04"/><rect x="2" y="2" width="1.04" height="1.04"/><rect x="3" y="2" width="1.04" height="1.04"/><rect x="4" y="2" width="1.04" height="1.04"/><rect x="6" y="2" width="1.04" height="1.04"/><rect x="9" y="2" width="1.04" height="1.04"/><rect x="11" y="2" width="1.04" height="1.04"/><rect x="13" y="2" width="1.04" height="1.04"/><rect x="14" y="2" width="1.04" height="1.04"/><rect x="15" y="2" width="1.04" height="1.04"/><rect x="16" y="2" width="1.04" height="1.04"/><rect x="18" y="2" width="1.04" height="1.04"/><rect x="20" y="2" width="1.04" height="1.04"/><rect x="21" y="2" width="1.04" height="1.04"/><rect x="22" y="2" width="1.04" height="1.04"/><rect x="24" y="2" width="1.04" height="1.04"/><rect x="0" y="3" width="1.04" height="1.04"/><rect x="2" y="3" width="1.04" height="1.04"/><rect x="3" y="3" width="1.04" height="1.04"/><rect x="4" y="3" width="1.04" height="1.04"/><rect x="6" y="3" width="1.04" height="1.04"/><rect x="9" y="3" width="1.04" height="1.04"/><rect x="12" y="3" width="1.04" height="1.04"/><rect x="14" y="3" width="1.04" height="1.04"/><rect x="15" y="3" width="1.04" height="1.04"/><rect x="16" y="3" width="1.04" height="1.04"/><rect x="18" y="3" width="1.04" height="1.04"/><rect x="20" y="3" width="1.04" height="1.04"/><rect x="21" y="3" width="1.04" height="1.04"/><rect x="22" y="3" width="1.04" height="1.04"/><rect x="24" y="3" width="1.04" height="1.04"/><rect x="0" y="4" width="1.04" height="1.04"/><rect x="2" y="4" width="1.04" height="1.04"/><rect x="3" y="4" width="1.04" height="1.04"/><rect x="4" y="4" width="1.04" height="1.04"/><rect x="6" y="4" width="1.04" height="1.04"/><rect x="9" y="4" width="1.04" height="1.04"/><rect x="10" y="4" width="1.04" height="1.04"/><rect x="12" y="4" width="1.04" height="1.04"/><rect x="13" y="4" width="1.04" height="1.04"/><rect x="16" y="4" width="1.04" height="1.04"/><rect x="18" y="4" width="1.04" height="1.04"/><rect x="20" y="4" width="1.04" height="1.04"/><rect x="21" y="4" width="1.04" height="1.04"/><rect x="22" y="4" width="1.04" height="1.04"/><rect x="24" y="4" width="1.04" height="1.04"/><rect x="0" y="5" width="1.04" height="1.04"/><rect x="6" y="5" width="1.04" height="1.04"/><rect x="12" y="5" width="1.04" height="1.04"/><rect x="14" y="5" width="1.04" height="1.04"/><rect x="15" y="5" width="1.04" height="1.04"/><rect x="18" y="5" width="1.04" height="1.04"/><rect x="24" y="5" width="1.04" height="1.04"/><rect x="0" y="6" width="1.04" height="1.04"/><rect x="1" y="6" width="1.04" height="1.04"/><rect x="2" y="6" width="1.04" height="1.04"/><rect x="3" y="6" width="1.04" height="1.04"/><rect x="4" y="6" width="1.04" height="1.04"/><rect x="5" y="6" width="1.04" height="1.04"/><rect x="6" y="6" width="1.04" height="1.04"/><rect x="8" y="6" width="1.04" height="1.04"/><rect x="10" y="6" width="1.04" height="1.04"/><rect x="12" y="6" width="1.04" height="1.04"/><rect x="14" y="6" width="1.04" height="1.04"/><rect x="16" y="6" width="1.04" height="1.04"/><rect x="18" y="6" width="1.04" height="1.04"/><rect x="19" y="6" width="1.04" height="1.04"/><rect x="20" y="6" width="1.04" height="1.04"/><rect x="21" y="6" width="1.04" height="1.04"/><rect x="22" y="6" width="1.04" height="1.04"/><rect x="23" y="6" width="1.04" height="1.04"/><rect x="24" y="6" width="1.04" height="1.04"/><rect x="8" y="7" width="1.04" height="1.04"/><rect x="10" y="7" width="1.04" height="1.04"/><rect x="15" y="7" width="1.04" height="1.04"/><rect x="2" y="8" width="1.04" height="1.04"/><rect x="5" y="8" width="1.04" height="1.04"/><rect x="6" y="8" width="1.04" height="1.04"/><rect x="8" y="8" width="1.04" height="1.04"/><rect x="13" y="8" width="1.04" height="1.04"/><rect x="14" y="8" width="1.04" height="1.04"/><rect x="16" y="8" width="1.04" height="1.04"/><rect x="17" y="8" width="1.04" height="1.04"/><rect x="18" y="8" width="1.04" height="1.04"/><rect x="19" y="8" width="1.04" height="1.04"/><rect x="20" y="8" width="1.04" height="1.04"/><rect x="22" y="8" width="1.04" height="1.04"/><rect x="23" y="8" width="1.04" height="1.04"/><rect x="24" y="8" width="1.04" height="1.04"/><rect x="1" y="9" width="1.04" height="1.04"/><rect x="2" y="9" width="1.04" height="1.04"/><rect x="8" y="9" width="1.04" height="1.04"/><rect x="9" y="9" width="1.04" height="1.04"/><rect x="10" y="9" width="1.04" height="1.04"/><rect x="13" y="9" width="1.04" height="1.04"/><rect x="14" y="9" width="1.04" height="1.04"/><rect x="15" y="9" width="1.04" height="1.04"/><rect x="16" y="9" width="1.04" height="1.04"/><rect x="19" y="9" width="1.04" height="1.04"/><rect x="20" y="9" width="1.04" height="1.04"/><rect x="21" y="9" width="1.04" height="1.04"/><rect x="22" y="9" width="1.04" height="1.04"/><rect x="4" y="10" width="1.04" height="1.04"/><rect x="6" y="10" width="1.04" height="1.04"/><rect x="10" y="10" width="1.04" height="1.04"/><rect x="11" y="10" width="1.04" height="1.04"/><rect x="12" y="10" width="1.04" height="1.04"/><rect x="14" y="10" width="1.04" height="1.04"/><rect x="15" y="10" width="1.04" height="1.04"/><rect x="16" y="10" width="1.04" height="1.04"/><rect x="17" y="10" width="1.04" height="1.04"/><rect x="18" y="10" width="1.04" height="1.04"/><rect x="19" y="10" width="1.04" height="1.04"/><rect x="20" y="10" width="1.04" height="1.04"/><rect x="21" y="10" width="1.04" height="1.04"/><rect x="22" y="10" width="1.04" height="1.04"/><rect x="23" y="10" width="1.04" height="1.04"/><rect x="24" y="10" width="1.04" height="1.04"/><rect x="2" y="11" width="1.04" height="1.04"/><rect x="3" y="11" width="1.04" height="1.04"/><rect x="4" y="11" width="1.04" height="1.04"/><rect x="5" y="11" width="1.04" height="1.04"/><rect x="7" y="11" width="1.04" height="1.04"/><rect x="10" y="11" width="1.04" height="1.04"/><rect x="12" y="11" width="1.04" height="1.04"/><rect x="13" y="11" width="1.04" height="1.04"/><rect x="14" y="11" width="1.04" height="1.04"/><rect x="15" y="11" width="1.04" height="1.04"/><rect x="17" y="11" width="1.04" height="1.04"/><rect x="18" y="11" width="1.04" height="1.04"/><rect x="21" y="11" width="1.04" height="1.04"/><rect x="23" y="11" width="1.04" height="1.04"/><rect x="3" y="12" width="1.04" height="1.04"/><rect x="4" y="12" width="1.04" height="1.04"/><rect x="5" y="12" width="1.04" height="1.04"/><rect x="6" y="12" width="1.04" height="1.04"/><rect x="10" y="12" width="1.04" height="1.04"/><rect x="11" y="12" width="1.04" height="1.04"/><rect x="18" y="12" width="1.04" height="1.04"/><rect x="20" y="12" width="1.04" height="1.04"/><rect x="21" y="12" width="1.04" height="1.04"/><rect x="22" y="12" width="1.04" height="1.04"/><rect x="23" y="12" width="1.04" height="1.04"/><rect x="24" y="12" width="1.04" height="1.04"/><rect x="2" y="13" width="1.04" height="1.04"/><rect x="7" y="13" width="1.04" height="1.04"/><rect x="8" y="13" width="1.04" height="1.04"/><rect x="9" y="13" width="1.04" height="1.04"/><rect x="10" y="13" width="1.04" height="1.04"/><rect x="11" y="13" width="1.04" height="1.04"/><rect x="15" y="13" width="1.04" height="1.04"/><rect x="18" y="13" width="1.04" height="1.04"/><rect x="23" y="13" width="1.04" height="1.04"/><rect x="24" y="13" width="1.04" height="1.04"/><rect x="1" y="14" width="1.04" height="1.04"/><rect x="4" y="14" width="1.04" height="1.04"/><rect x="5" y="14" width="1.04" height="1.04"/><rect x="6" y="14" width="1.04" height="1.04"/><rect x="9" y="14" width="1.04" height="1.04"/><rect x="10" y="14" width="1.04" height="1.04"/><rect x="11" y="14" width="1.04" height="1.04"/><rect x="14" y="14" width="1.04" height="1.04"/><rect x="18" y="14" width="1.04" height="1.04"/><rect x="20" y="14" width="1.04" height="1.04"/><rect x="21" y="14" width="1.04" height="1.04"/><rect x="1" y="15" width="1.04" height="1.04"/><rect x="4" y="15" width="1.04" height="1.04"/><rect x="5" y="15" width="1.04" height="1.04"/><rect x="7" y="15" width="1.04" height="1.04"/><rect x="8" y="15" width="1.04" height="1.04"/><rect x="10" y="15" width="1.04" height="1.04"/><rect x="11" y="15" width="1.04" height="1.04"/><rect x="12" y="15" width="1.04" height="1.04"/><rect x="14" y="15" width="1.04" height="1.04"/><rect x="15" y="15" width="1.04" height="1.04"/><rect x="18" y="15" width="1.04" height="1.04"/><rect x="23" y="15" width="1.04" height="1.04"/><rect x="24" y="15" width="1.04" height="1.04"/><rect x="0" y="16" width="1.04" height="1.04"/><rect x="1" y="16" width="1.04" height="1.04"/><rect x="3" y="16" width="1.04" height="1.04"/><rect x="4" y="16" width="1.04" height="1.04"/><rect x="6" y="16" width="1.04" height="1.04"/><rect x="8" y="16" width="1.04" height="1.04"/><rect x="12" y="16" width="1.04" height="1.04"/><rect x="14" y="16" width="1.04" height="1.04"/><rect x="15" y="16" width="1.04" height="1.04"/><rect x="16" y="16" width="1.04" height="1.04"/><rect x="17" y="16" width="1.04" height="1.04"/><rect x="18" y="16" width="1.04" height="1.04"/><rect x="19" y="16" width="1.04" height="1.04"/><rect x="20" y="16" width="1.04" height="1.04"/><rect x="9" y="17" width="1.04" height="1.04"/><rect x="14" y="17" width="1.04" height="1.04"/><rect x="16" y="17" width="1.04" height="1.04"/><rect x="20" y="17" width="1.04" height="1.04"/><rect x="21" y="17" width="1.04" height="1.04"/><rect x="0" y="18" width="1.04" height="1.04"/><rect x="1" y="18" width="1.04" height="1.04"/><rect x="2" y="18" width="1.04" height="1.04"/><rect x="3" y="18" width="1.04" height="1.04"/><rect x="4" y="18" width="1.04" height="1.04"/><rect x="5" y="18" width="1.04" height="1.04"/><rect x="6" y="18" width="1.04" height="1.04"/><rect x="9" y="18" width="1.04" height="1.04"/><rect x="13" y="18" width="1.04" height="1.04"/><rect x="14" y="18" width="1.04" height="1.04"/><rect x="15" y="18" width="1.04" height="1.04"/><rect x="16" y="18" width="1.04" height="1.04"/><rect x="18" y="18" width="1.04" height="1.04"/><rect x="20" y="18" width="1.04" height="1.04"/><rect x="21" y="18" width="1.04" height="1.04"/><rect x="22" y="18" width="1.04" height="1.04"/><rect x="23" y="18" width="1.04" height="1.04"/><rect x="0" y="19" width="1.04" height="1.04"/><rect x="6" y="19" width="1.04" height="1.04"/><rect x="10" y="19" width="1.04" height="1.04"/><rect x="13" y="19" width="1.04" height="1.04"/><rect x="16" y="19" width="1.04" height="1.04"/><rect x="20" y="19" width="1.04" height="1.04"/><rect x="21" y="19" width="1.04" height="1.04"/><rect x="23" y="19" width="1.04" height="1.04"/><rect x="0" y="20" width="1.04" height="1.04"/><rect x="2" y="20" width="1.04" height="1.04"/><rect x="3" y="20" width="1.04" height="1.04"/><rect x="4" y="20" width="1.04" height="1.04"/><rect x="6" y="20" width="1.04" height="1.04"/><rect x="10" y="20" width="1.04" height="1.04"/><rect x="11" y="20" width="1.04" height="1.04"/><rect x="13" y="20" width="1.04" height="1.04"/><rect x="14" y="20" width="1.04" height="1.04"/><rect x="15" y="20" width="1.04" height="1.04"/><rect x="16" y="20" width="1.04" height="1.04"/><rect x="17" y="20" width="1.04" height="1.04"/><rect x="18" y="20" width="1.04" height="1.04"/><rect x="19" y="20" width="1.04" height="1.04"/><rect x="20" y="20" width="1.04" height="1.04"/><rect x="22" y="20" width="1.04" height="1.04"/><rect x="24" y="20" width="1.04" height="1.04"/><rect x="0" y="21" width="1.04" height="1.04"/><rect x="2" y="21" width="1.04" height="1.04"/><rect x="3" y="21" width="1.04" height="1.04"/><rect x="4" y="21" width="1.04" height="1.04"/><rect x="6" y="21" width="1.04" height="1.04"/><rect x="8" y="21" width="1.04" height="1.04"/><rect x="9" y="21" width="1.04" height="1.04"/><rect x="12" y="21" width="1.04" height="1.04"/><rect x="16" y="21" width="1.04" height="1.04"/><rect x="17" y="21" width="1.04" height="1.04"/><rect x="18" y="21" width="1.04" height="1.04"/><rect x="20" y="21" width="1.04" height="1.04"/><rect x="21" y="21" width="1.04" height="1.04"/><rect x="22" y="21" width="1.04" height="1.04"/><rect x="0" y="22" width="1.04" height="1.04"/><rect x="2" y="22" width="1.04" height="1.04"/><rect x="3" y="22" width="1.04" height="1.04"/><rect x="4" y="22" width="1.04" height="1.04"/><rect x="6" y="22" width="1.04" height="1.04"/><rect x="8" y="22" width="1.04" height="1.04"/><rect x="9" y="22" width="1.04" height="1.04"/><rect x="13" y="22" width="1.04" height="1.04"/><rect x="14" y="22" width="1.04" height="1.04"/><rect x="16" y="22" width="1.04" height="1.04"/><rect x="17" y="22" width="1.04" height="1.04"/><rect x="21" y="22" width="1.04" height="1.04"/><rect x="23" y="22" width="1.04" height="1.04"/><rect x="0" y="23" width="1.04" height="1.04"/><rect x="6" y="23" width="1.04" height="1.04"/><rect x="8" y="23" width="1.04" height="1.04"/><rect x="9" y="23" width="1.04" height="1.04"/><rect x="12" y="23" width="1.04" height="1.04"/><rect x="13" y="23" width="1.04" height="1.04"/><rect x="15" y="23" width="1.04" height="1.04"/><rect x="16" y="23" width="1.04" height="1.04"/><rect x="17" y="23" width="1.04" height="1.04"/><rect x="18" y="23" width="1.04" height="1.04"/><rect x="19" y="23" width="1.04" height="1.04"/><rect x="20" y="23" width="1.04" height="1.04"/><rect x="21" y="23" width="1.04" height="1.04"/><rect x="23" y="23" width="1.04" height="1.04"/><rect x="0" y="24" width="1.04" height="1.04"/><rect x="1" y="24" width="1.04" height="1.04"/><rect x="2" y="24" width="1.04" height="1.04"/><rect x="3" y="24" width="1.04" height="1.04"/><rect x="4" y="24" width="1.04" height="1.04"/><rect x="5" y="24" width="1.04" height="1.04"/><rect x="6" y="24" width="1.04" height="1.04"/><rect x="8" y="24" width="1.04" height="1.04"/><rect x="9" y="24" width="1.04" height="1.04"/><rect x="10" y="24" width="1.04" height="1.04"/><rect x="11" y="24" width="1.04" height="1.04"/><rect x="12" y="24" width="1.04" height="1.04"/><rect x="15" y="24" width="1.04" height="1.04"/><rect x="16" y="24" width="1.04" height="1.04"/><rect x="18" y="24" width="1.04" height="1.04"/><rect x="20" y="24" width="1.04" height="1.04"/><rect x="23" y="24" width="1.04" height="1.04"/></g></svg></div>
-     <div class="p1qr-t"><div class="ct">Get help on PineOne</div><div class="cs" style="margin-top:3px">Scan with your phone camera to raise or track a complaint from your phone.</div></div></div></div>
+    ${SESSION?inProgress():''}<div class="olist hlist">${order.map(k=>rows[k]).join('')}</div>
+    <div><div class="hsec">Payments, settlement and account</div><div class="p1qr"><div class="p1qr-code" role="img" aria-label="QR code to open the PineOne app"><svg viewBox="-1 -1 27 27" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/><g fill="#1A2133"><rect x="0" y="0" width="1.04" height="1.04"/><rect x="1" y="0" width="1.04" height="1.04"/><rect x="2" y="0" width="1.04" height="1.04"/><rect x="3" y="0" width="1.04" height="1.04"/><rect x="4" y="0" width="1.04" height="1.04"/><rect x="5" y="0" width="1.04" height="1.04"/><rect x="6" y="0" width="1.04" height="1.04"/><rect x="8" y="0" width="1.04" height="1.04"/><rect x="9" y="0" width="1.04" height="1.04"/><rect x="11" y="0" width="1.04" height="1.04"/><rect x="13" y="0" width="1.04" height="1.04"/><rect x="14" y="0" width="1.04" height="1.04"/><rect x="16" y="0" width="1.04" height="1.04"/><rect x="18" y="0" width="1.04" height="1.04"/><rect x="19" y="0" width="1.04" height="1.04"/><rect x="20" y="0" width="1.04" height="1.04"/><rect x="21" y="0" width="1.04" height="1.04"/><rect x="22" y="0" width="1.04" height="1.04"/><rect x="23" y="0" width="1.04" height="1.04"/><rect x="24" y="0" width="1.04" height="1.04"/><rect x="0" y="1" width="1.04" height="1.04"/><rect x="6" y="1" width="1.04" height="1.04"/><rect x="8" y="1" width="1.04" height="1.04"/><rect x="9" y="1" width="1.04" height="1.04"/><rect x="10" y="1" width="1.04" height="1.04"/><rect x="11" y="1" width="1.04" height="1.04"/><rect x="13" y="1" width="1.04" height="1.04"/><rect x="14" y="1" width="1.04" height="1.04"/><rect x="18" y="1" width="1.04" height="1.04"/><rect x="24" y="1" width="1.04" height="1.04"/><rect x="0" y="2" width="1.04" height="1.04"/><rect x="2" y="2" width="1.04" height="1.04"/><rect x="3" y="2" width="1.04" height="1.04"/><rect x="4" y="2" width="1.04" height="1.04"/><rect x="6" y="2" width="1.04" height="1.04"/><rect x="9" y="2" width="1.04" height="1.04"/><rect x="11" y="2" width="1.04" height="1.04"/><rect x="13" y="2" width="1.04" height="1.04"/><rect x="14" y="2" width="1.04" height="1.04"/><rect x="15" y="2" width="1.04" height="1.04"/><rect x="16" y="2" width="1.04" height="1.04"/><rect x="18" y="2" width="1.04" height="1.04"/><rect x="20" y="2" width="1.04" height="1.04"/><rect x="21" y="2" width="1.04" height="1.04"/><rect x="22" y="2" width="1.04" height="1.04"/><rect x="24" y="2" width="1.04" height="1.04"/><rect x="0" y="3" width="1.04" height="1.04"/><rect x="2" y="3" width="1.04" height="1.04"/><rect x="3" y="3" width="1.04" height="1.04"/><rect x="4" y="3" width="1.04" height="1.04"/><rect x="6" y="3" width="1.04" height="1.04"/><rect x="9" y="3" width="1.04" height="1.04"/><rect x="12" y="3" width="1.04" height="1.04"/><rect x="14" y="3" width="1.04" height="1.04"/><rect x="15" y="3" width="1.04" height="1.04"/><rect x="16" y="3" width="1.04" height="1.04"/><rect x="18" y="3" width="1.04" height="1.04"/><rect x="20" y="3" width="1.04" height="1.04"/><rect x="21" y="3" width="1.04" height="1.04"/><rect x="22" y="3" width="1.04" height="1.04"/><rect x="24" y="3" width="1.04" height="1.04"/><rect x="0" y="4" width="1.04" height="1.04"/><rect x="2" y="4" width="1.04" height="1.04"/><rect x="3" y="4" width="1.04" height="1.04"/><rect x="4" y="4" width="1.04" height="1.04"/><rect x="6" y="4" width="1.04" height="1.04"/><rect x="9" y="4" width="1.04" height="1.04"/><rect x="10" y="4" width="1.04" height="1.04"/><rect x="12" y="4" width="1.04" height="1.04"/><rect x="13" y="4" width="1.04" height="1.04"/><rect x="16" y="4" width="1.04" height="1.04"/><rect x="18" y="4" width="1.04" height="1.04"/><rect x="20" y="4" width="1.04" height="1.04"/><rect x="21" y="4" width="1.04" height="1.04"/><rect x="22" y="4" width="1.04" height="1.04"/><rect x="24" y="4" width="1.04" height="1.04"/><rect x="0" y="5" width="1.04" height="1.04"/><rect x="6" y="5" width="1.04" height="1.04"/><rect x="12" y="5" width="1.04" height="1.04"/><rect x="14" y="5" width="1.04" height="1.04"/><rect x="15" y="5" width="1.04" height="1.04"/><rect x="18" y="5" width="1.04" height="1.04"/><rect x="24" y="5" width="1.04" height="1.04"/><rect x="0" y="6" width="1.04" height="1.04"/><rect x="1" y="6" width="1.04" height="1.04"/><rect x="2" y="6" width="1.04" height="1.04"/><rect x="3" y="6" width="1.04" height="1.04"/><rect x="4" y="6" width="1.04" height="1.04"/><rect x="5" y="6" width="1.04" height="1.04"/><rect x="6" y="6" width="1.04" height="1.04"/><rect x="8" y="6" width="1.04" height="1.04"/><rect x="10" y="6" width="1.04" height="1.04"/><rect x="12" y="6" width="1.04" height="1.04"/><rect x="14" y="6" width="1.04" height="1.04"/><rect x="16" y="6" width="1.04" height="1.04"/><rect x="18" y="6" width="1.04" height="1.04"/><rect x="19" y="6" width="1.04" height="1.04"/><rect x="20" y="6" width="1.04" height="1.04"/><rect x="21" y="6" width="1.04" height="1.04"/><rect x="22" y="6" width="1.04" height="1.04"/><rect x="23" y="6" width="1.04" height="1.04"/><rect x="24" y="6" width="1.04" height="1.04"/><rect x="8" y="7" width="1.04" height="1.04"/><rect x="10" y="7" width="1.04" height="1.04"/><rect x="15" y="7" width="1.04" height="1.04"/><rect x="2" y="8" width="1.04" height="1.04"/><rect x="5" y="8" width="1.04" height="1.04"/><rect x="6" y="8" width="1.04" height="1.04"/><rect x="8" y="8" width="1.04" height="1.04"/><rect x="13" y="8" width="1.04" height="1.04"/><rect x="14" y="8" width="1.04" height="1.04"/><rect x="16" y="8" width="1.04" height="1.04"/><rect x="17" y="8" width="1.04" height="1.04"/><rect x="18" y="8" width="1.04" height="1.04"/><rect x="19" y="8" width="1.04" height="1.04"/><rect x="20" y="8" width="1.04" height="1.04"/><rect x="22" y="8" width="1.04" height="1.04"/><rect x="23" y="8" width="1.04" height="1.04"/><rect x="24" y="8" width="1.04" height="1.04"/><rect x="1" y="9" width="1.04" height="1.04"/><rect x="2" y="9" width="1.04" height="1.04"/><rect x="8" y="9" width="1.04" height="1.04"/><rect x="9" y="9" width="1.04" height="1.04"/><rect x="10" y="9" width="1.04" height="1.04"/><rect x="13" y="9" width="1.04" height="1.04"/><rect x="14" y="9" width="1.04" height="1.04"/><rect x="15" y="9" width="1.04" height="1.04"/><rect x="16" y="9" width="1.04" height="1.04"/><rect x="19" y="9" width="1.04" height="1.04"/><rect x="20" y="9" width="1.04" height="1.04"/><rect x="21" y="9" width="1.04" height="1.04"/><rect x="22" y="9" width="1.04" height="1.04"/><rect x="4" y="10" width="1.04" height="1.04"/><rect x="6" y="10" width="1.04" height="1.04"/><rect x="10" y="10" width="1.04" height="1.04"/><rect x="11" y="10" width="1.04" height="1.04"/><rect x="12" y="10" width="1.04" height="1.04"/><rect x="14" y="10" width="1.04" height="1.04"/><rect x="15" y="10" width="1.04" height="1.04"/><rect x="16" y="10" width="1.04" height="1.04"/><rect x="17" y="10" width="1.04" height="1.04"/><rect x="18" y="10" width="1.04" height="1.04"/><rect x="19" y="10" width="1.04" height="1.04"/><rect x="20" y="10" width="1.04" height="1.04"/><rect x="21" y="10" width="1.04" height="1.04"/><rect x="22" y="10" width="1.04" height="1.04"/><rect x="23" y="10" width="1.04" height="1.04"/><rect x="24" y="10" width="1.04" height="1.04"/><rect x="2" y="11" width="1.04" height="1.04"/><rect x="3" y="11" width="1.04" height="1.04"/><rect x="4" y="11" width="1.04" height="1.04"/><rect x="5" y="11" width="1.04" height="1.04"/><rect x="7" y="11" width="1.04" height="1.04"/><rect x="10" y="11" width="1.04" height="1.04"/><rect x="12" y="11" width="1.04" height="1.04"/><rect x="13" y="11" width="1.04" height="1.04"/><rect x="14" y="11" width="1.04" height="1.04"/><rect x="15" y="11" width="1.04" height="1.04"/><rect x="17" y="11" width="1.04" height="1.04"/><rect x="18" y="11" width="1.04" height="1.04"/><rect x="21" y="11" width="1.04" height="1.04"/><rect x="23" y="11" width="1.04" height="1.04"/><rect x="3" y="12" width="1.04" height="1.04"/><rect x="4" y="12" width="1.04" height="1.04"/><rect x="5" y="12" width="1.04" height="1.04"/><rect x="6" y="12" width="1.04" height="1.04"/><rect x="10" y="12" width="1.04" height="1.04"/><rect x="11" y="12" width="1.04" height="1.04"/><rect x="18" y="12" width="1.04" height="1.04"/><rect x="20" y="12" width="1.04" height="1.04"/><rect x="21" y="12" width="1.04" height="1.04"/><rect x="22" y="12" width="1.04" height="1.04"/><rect x="23" y="12" width="1.04" height="1.04"/><rect x="24" y="12" width="1.04" height="1.04"/><rect x="2" y="13" width="1.04" height="1.04"/><rect x="7" y="13" width="1.04" height="1.04"/><rect x="8" y="13" width="1.04" height="1.04"/><rect x="9" y="13" width="1.04" height="1.04"/><rect x="10" y="13" width="1.04" height="1.04"/><rect x="11" y="13" width="1.04" height="1.04"/><rect x="15" y="13" width="1.04" height="1.04"/><rect x="18" y="13" width="1.04" height="1.04"/><rect x="23" y="13" width="1.04" height="1.04"/><rect x="24" y="13" width="1.04" height="1.04"/><rect x="1" y="14" width="1.04" height="1.04"/><rect x="4" y="14" width="1.04" height="1.04"/><rect x="5" y="14" width="1.04" height="1.04"/><rect x="6" y="14" width="1.04" height="1.04"/><rect x="9" y="14" width="1.04" height="1.04"/><rect x="10" y="14" width="1.04" height="1.04"/><rect x="11" y="14" width="1.04" height="1.04"/><rect x="14" y="14" width="1.04" height="1.04"/><rect x="18" y="14" width="1.04" height="1.04"/><rect x="20" y="14" width="1.04" height="1.04"/><rect x="21" y="14" width="1.04" height="1.04"/><rect x="1" y="15" width="1.04" height="1.04"/><rect x="4" y="15" width="1.04" height="1.04"/><rect x="5" y="15" width="1.04" height="1.04"/><rect x="7" y="15" width="1.04" height="1.04"/><rect x="8" y="15" width="1.04" height="1.04"/><rect x="10" y="15" width="1.04" height="1.04"/><rect x="11" y="15" width="1.04" height="1.04"/><rect x="12" y="15" width="1.04" height="1.04"/><rect x="14" y="15" width="1.04" height="1.04"/><rect x="15" y="15" width="1.04" height="1.04"/><rect x="18" y="15" width="1.04" height="1.04"/><rect x="23" y="15" width="1.04" height="1.04"/><rect x="24" y="15" width="1.04" height="1.04"/><rect x="0" y="16" width="1.04" height="1.04"/><rect x="1" y="16" width="1.04" height="1.04"/><rect x="3" y="16" width="1.04" height="1.04"/><rect x="4" y="16" width="1.04" height="1.04"/><rect x="6" y="16" width="1.04" height="1.04"/><rect x="8" y="16" width="1.04" height="1.04"/><rect x="12" y="16" width="1.04" height="1.04"/><rect x="14" y="16" width="1.04" height="1.04"/><rect x="15" y="16" width="1.04" height="1.04"/><rect x="16" y="16" width="1.04" height="1.04"/><rect x="17" y="16" width="1.04" height="1.04"/><rect x="18" y="16" width="1.04" height="1.04"/><rect x="19" y="16" width="1.04" height="1.04"/><rect x="20" y="16" width="1.04" height="1.04"/><rect x="9" y="17" width="1.04" height="1.04"/><rect x="14" y="17" width="1.04" height="1.04"/><rect x="16" y="17" width="1.04" height="1.04"/><rect x="20" y="17" width="1.04" height="1.04"/><rect x="21" y="17" width="1.04" height="1.04"/><rect x="0" y="18" width="1.04" height="1.04"/><rect x="1" y="18" width="1.04" height="1.04"/><rect x="2" y="18" width="1.04" height="1.04"/><rect x="3" y="18" width="1.04" height="1.04"/><rect x="4" y="18" width="1.04" height="1.04"/><rect x="5" y="18" width="1.04" height="1.04"/><rect x="6" y="18" width="1.04" height="1.04"/><rect x="9" y="18" width="1.04" height="1.04"/><rect x="13" y="18" width="1.04" height="1.04"/><rect x="14" y="18" width="1.04" height="1.04"/><rect x="15" y="18" width="1.04" height="1.04"/><rect x="16" y="18" width="1.04" height="1.04"/><rect x="18" y="18" width="1.04" height="1.04"/><rect x="20" y="18" width="1.04" height="1.04"/><rect x="21" y="18" width="1.04" height="1.04"/><rect x="22" y="18" width="1.04" height="1.04"/><rect x="23" y="18" width="1.04" height="1.04"/><rect x="0" y="19" width="1.04" height="1.04"/><rect x="6" y="19" width="1.04" height="1.04"/><rect x="10" y="19" width="1.04" height="1.04"/><rect x="13" y="19" width="1.04" height="1.04"/><rect x="16" y="19" width="1.04" height="1.04"/><rect x="20" y="19" width="1.04" height="1.04"/><rect x="21" y="19" width="1.04" height="1.04"/><rect x="23" y="19" width="1.04" height="1.04"/><rect x="0" y="20" width="1.04" height="1.04"/><rect x="2" y="20" width="1.04" height="1.04"/><rect x="3" y="20" width="1.04" height="1.04"/><rect x="4" y="20" width="1.04" height="1.04"/><rect x="6" y="20" width="1.04" height="1.04"/><rect x="10" y="20" width="1.04" height="1.04"/><rect x="11" y="20" width="1.04" height="1.04"/><rect x="13" y="20" width="1.04" height="1.04"/><rect x="14" y="20" width="1.04" height="1.04"/><rect x="15" y="20" width="1.04" height="1.04"/><rect x="16" y="20" width="1.04" height="1.04"/><rect x="17" y="20" width="1.04" height="1.04"/><rect x="18" y="20" width="1.04" height="1.04"/><rect x="19" y="20" width="1.04" height="1.04"/><rect x="20" y="20" width="1.04" height="1.04"/><rect x="22" y="20" width="1.04" height="1.04"/><rect x="24" y="20" width="1.04" height="1.04"/><rect x="0" y="21" width="1.04" height="1.04"/><rect x="2" y="21" width="1.04" height="1.04"/><rect x="3" y="21" width="1.04" height="1.04"/><rect x="4" y="21" width="1.04" height="1.04"/><rect x="6" y="21" width="1.04" height="1.04"/><rect x="8" y="21" width="1.04" height="1.04"/><rect x="9" y="21" width="1.04" height="1.04"/><rect x="12" y="21" width="1.04" height="1.04"/><rect x="16" y="21" width="1.04" height="1.04"/><rect x="17" y="21" width="1.04" height="1.04"/><rect x="18" y="21" width="1.04" height="1.04"/><rect x="20" y="21" width="1.04" height="1.04"/><rect x="21" y="21" width="1.04" height="1.04"/><rect x="22" y="21" width="1.04" height="1.04"/><rect x="0" y="22" width="1.04" height="1.04"/><rect x="2" y="22" width="1.04" height="1.04"/><rect x="3" y="22" width="1.04" height="1.04"/><rect x="4" y="22" width="1.04" height="1.04"/><rect x="6" y="22" width="1.04" height="1.04"/><rect x="8" y="22" width="1.04" height="1.04"/><rect x="9" y="22" width="1.04" height="1.04"/><rect x="13" y="22" width="1.04" height="1.04"/><rect x="14" y="22" width="1.04" height="1.04"/><rect x="16" y="22" width="1.04" height="1.04"/><rect x="17" y="22" width="1.04" height="1.04"/><rect x="21" y="22" width="1.04" height="1.04"/><rect x="23" y="22" width="1.04" height="1.04"/><rect x="0" y="23" width="1.04" height="1.04"/><rect x="6" y="23" width="1.04" height="1.04"/><rect x="8" y="23" width="1.04" height="1.04"/><rect x="9" y="23" width="1.04" height="1.04"/><rect x="12" y="23" width="1.04" height="1.04"/><rect x="13" y="23" width="1.04" height="1.04"/><rect x="15" y="23" width="1.04" height="1.04"/><rect x="16" y="23" width="1.04" height="1.04"/><rect x="17" y="23" width="1.04" height="1.04"/><rect x="18" y="23" width="1.04" height="1.04"/><rect x="19" y="23" width="1.04" height="1.04"/><rect x="20" y="23" width="1.04" height="1.04"/><rect x="21" y="23" width="1.04" height="1.04"/><rect x="23" y="23" width="1.04" height="1.04"/><rect x="0" y="24" width="1.04" height="1.04"/><rect x="1" y="24" width="1.04" height="1.04"/><rect x="2" y="24" width="1.04" height="1.04"/><rect x="3" y="24" width="1.04" height="1.04"/><rect x="4" y="24" width="1.04" height="1.04"/><rect x="5" y="24" width="1.04" height="1.04"/><rect x="6" y="24" width="1.04" height="1.04"/><rect x="8" y="24" width="1.04" height="1.04"/><rect x="9" y="24" width="1.04" height="1.04"/><rect x="10" y="24" width="1.04" height="1.04"/><rect x="11" y="24" width="1.04" height="1.04"/><rect x="12" y="24" width="1.04" height="1.04"/><rect x="15" y="24" width="1.04" height="1.04"/><rect x="16" y="24" width="1.04" height="1.04"/><rect x="18" y="24" width="1.04" height="1.04"/><rect x="20" y="24" width="1.04" height="1.04"/><rect x="23" y="24" width="1.04" height="1.04"/></g></svg></div>
+     <div class="p1qr-t"><div class="ct">Get help on PineOne</div><div class="cs" style="margin-top:3px">For payment, settlement or account issues, and to track any complaint. Scan with your phone camera.</div></div></div></div>
     ${HOMETOAST?`<div class="htoast">${esc(HOMETOAST)}</div>`:''}
    </div>`;
 }
 let HOMETOAST='';
+function inProgress(){ const S=SESSION; if(!S) return '';
+  return `<div class="ipcard"><span class="iptag">In progress</span><div style="display:flex;gap:10px;align-items:flex-start"><span class="oi" style="width:32px;height:32px;border-radius:9px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(S.icon,17,'#1E8E4F')}</span><div style="flex:1"><div class="ct">${esc(S.title)}</div><div class="cs">Started ${esc(S.started)} · Did the card payment go through?</div></div></div>
+   <div class="chips"><button class="chipb" data-act="ip:ok">It worked <span style="color:var(--ink3)">↪</span></button><button class="chipb" data-act="ip:fail">Still not working <span style="color:var(--ink3)">↪</span></button></div>
+   <button class="qlink" style="align-self:flex-start;padding:2px 0;font-size:13px" data-act="ip:open">Open the conversation</button></div>`; }
 function renderLayer(){
   const L=LAYER; if(!L) return '';
   if (L.type==='tt'){ const done=L.res.filter(Boolean).length;
     return `<div class="layer tt" style="inset:0"><div style="padding:14px 16px 10px;text-align:center"><div style="font-size:16px;font-weight:600">${L.retry?'One more try':'Tap the green spot'}</div><div style="font-size:13px;color:#B7BCC8;margin-top:2px">${done} of 6 checked</div></div>
      <div class="tt-grid">${L.res.map((r,i)=>`<button class="tt-cell" data-act="tt:${i}" aria-label="Spot ${i+1}">${i===L.active?`<span class="tt-spot">Tap</span><span class="tt-bar"><div style="animation:drain ${L.retry?1:5}s linear forwards"></div></span>`:r==='p'?ic('check',32,'#50D387',3):r==='f'?ic('close',32,'#F28B82',3):''}</button>`).join('')}</div>
      <div style="padding:10px;text-align:center;font-size:12px;color:#B7BCC8">The test ends by itself.</div></div>`; }
+  if (L.type==='wifi') return `<div class="layer wifi" style="inset:0"><div style="padding:16px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">Wi-Fi <span style="font-size:13px;font-weight:500;color:${L.on?'#1E7A45':'var(--ink3)'}">${L.on?'Connected':'On'}</span></div>
+     ${[['Sharma Stores','Saved · strong'],['Sharma_Guest','Open'],['JioFiber-4G2A','Secured']].map(([n,d],i)=>`<button class="wrow" data-act="wifi:${i}">${ic('wifi',20,i===0&&L.on?'#1E8E4F':'#5A6580')}<div style="flex:1"><div style="font-weight:${i===0&&L.on?600:500}">${n}</div><div class="cs">${i===0&&L.on?'Connected':d}</div></div></button>`).join('')}
+     <div style="flex:1"></div>${L.on?`<div style="padding:16px"><button class="btn primary" style="width:100%;min-height:48px" data-act="wifiback">Back to Help & Support</button></div>`:'<div class="cs" style="padding:16px">Tap your shop network to connect.</div>'}</div>`;
   if (L.type==='myreq') return `<div class="layer" style="inset:0;background:var(--bg)">${renderReqs(L.hl,'closelayer')}</div>`;
   if (L.type==='boot') return `<div class="layer boot" style="inset:0"><div class="logo">pine labs</div><span class="spin" style="width:28px;height:28px;border-width:3px;border-color:#333;border-top-color:#50D387"></span><div style="font-size:12px;color:#8A93A8">Restarting…</div></div>`;
   if (L.type==='poshome') return `<div class="layer poshome" style="inset:0"><div style="padding:16px;font-size:17px;font-weight:600;background:#fff;border-bottom:1px solid var(--line)">Home</div>
@@ -903,12 +956,15 @@ function render(){
   if (VIEW==='home'){ app.innerHTML=renderHome(); return; }
   if (VIEW==='reqs'){ app.innerHTML=renderReqs(null,'home'); return; }
   if (VIEW==='p1'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Use PineOne on your phone when this terminal's screen isn't responding or it won't turn on.</div>${P1CARD()}</div>`; return; }
+  if (VIEW==='p1nd'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Payment, settlement and account issues are now handled on <b>PineOne</b>, where you can see your transactions and settlements and raise a complaint with the details attached.</div>${P1CARD('nd')}<div class="cs">Don't have PineOne access? Ask the business owner to add you, or to raise it from their phone.</div></div>`; return; }
+  if (VIEW==='pay') { app.innerHTML = renderPay(); return; }
+  if (VIEW==='resumeask'){ const S=SESSION; app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div><div class="thread"><div class="bot">You were fixing this at <b>${esc(S.started)}</b>${S.C.done&&S.C.done.length?` (${esc(S.C.done.join(', ').toLowerCase())})`:''}. There's no need to check the device again.</div><div class="act"><button class="btn primary" data-act="ip:open">Continue where you left off</button><button class="qlink" data-act="ip:restart">Start again</button></div></div>`; return; }
   if (VIEW==='pick'){
     const before={}; app.querySelectorAll('.tab').forEach(t=>before[t.dataset.act]=t.getBoundingClientRect().left);
     app.innerHTML = renderPicker();
-    const tabs=app.querySelector('.tabs'); tabs.scrollLeft=0;
+    const tabs=app.querySelector('.tabs'); if(tabs){ tabs.scrollLeft=0;
     tabs.querySelectorAll('.tab').forEach(t=>{ const b=before[t.dataset.act]; if(b==null) return; const d=b-t.getBoundingClientRect().left; if(!d) return;
-      t.style.transition='none'; t.style.transform=`translateX(${d}px)`; requestAnimationFrame(()=>requestAnimationFrame(()=>{ t.style.transition='transform .35s cubic-bezier(.2,.8,.2,1), background .25s, color .25s, border-color .25s'; t.style.transform=''; })); });
+      t.style.transition='none'; t.style.transform=`translateX(${d}px)`; requestAnimationFrame(()=>requestAnimationFrame(()=>{ t.style.transition='transform .35s cubic-bezier(.2,.8,.2,1), background .25s, color .25s, border-color .25s'; t.style.transform=''; })); }); }
     if (SWAP){ app.querySelector('.picklist').classList.add('swap'); SWAP=false; }
     return; }
   let inline = PROMPT && !PROMPT.card ? renderPrompt(PROMPT) : '';
@@ -916,7 +972,7 @@ function render(){
   const oldTh = app.querySelector('.thread'); const oldTop = oldTh ? oldTh.scrollTop : 0;
   const cat = CATS.find(c=>c.id===C.cat), subN = C.sub ? (C.cat==='device'?DEVICE[C.sub].n:NONDEV[C.cat].subs[C.sub].n) : 'Something else';
   app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div>
-   <div class="thread ${(PROMPT&&PROMPT.lift)||C.lift?'lift':''}" role="log" aria-live="polite"><div class="pinned"><span style="width:28px;height:28px;border-radius:8px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(cat.ic,15,'#1E8E4F')}</span><div class="pt">${esc(cat.n)} › <b>${esc(subN)}</b></div><button class="linkbtn" data-act="to-pick">Change</button></div>${msgs}${inline}</div>${renderLayer()}`;
+   <div class="thread ${(PROMPT&&PROMPT.lift)||C.lift?'lift':''}" role="log" aria-live="polite"><div class="pinned"><span style="width:28px;height:28px;border-radius:8px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(C.sub?DEVICE[C.sub].ic:'more',15,'#1E8E4F')}</span><div class="pt"><b>${esc(subN)}</b></div><button class="linkbtn" data-act="to-pick">Change</button></div>${msgs}${inline}</div>${renderLayer()}`;
   SEEN=T.length; LASTP=PROMPT;
   const th=app.querySelector('.thread'); th.scrollTop=oldTop;
   if (th.scrollHeight-th.clientHeight-oldTop>4) requestAnimationFrame(()=>th.scrollTo({top:th.scrollHeight,behavior:'smooth'}));
@@ -932,6 +988,14 @@ app.addEventListener('click', e=>{
   const [a,v]=b.dataset.act.split(':'); const p=PROMPT;
   if (a==='restart-chat'||a==='to-pick') return start();
   if (a==='p1'){ VIEW='p1'; return render(); }
+  if (a==='p1nd'){ VIEW='p1nd'; return render(); }
+  if (a==='ip'){ if(!SESSION) return; if(v==='ok'){ closeSession('Merchant confirmed the payment went through'); HOMETOAST='Great, marked as fixed. No request was raised.'; VIEW='home'; render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},3000); return; }
+    if(v==='restart'){ const sub=SESSION.sub; SESSION=null; syncDay(); return openSub('device',sub,true); }
+    return resumeSession(v==='fail'?'fail':'open'); }
+  if (a==='payhome'){ if(PAYSTATE&&PAYSTATE.st==='fail'&&SESSION){} PAYSTATE=null; return goHome(); }
+  if (a==='paycard'){ PAYSTATE.st='run'; render(); setTimeout(()=>{ if(!PAYSTATE) return; const ok=!sim('simFix'); PAYSTATE.st=ok?'ok':'fail'; if(ok&&SESSION){ PAYSTATE.toast=true; closeSession('Card payment went through after the fix'); } render(); },1400); return; }
+  if (a==='wifi' && LAYER && LAYER.type==='wifi'){ if(+v===0){ LAYER.on=true; render(); } return; }
+  if (a==='wifiback' && LAYER && LAYER.type==='wifi') return LAYER.done();
   if (a==='tab'){ if(TAB===v) return; TAB=v; SWAP=true; return render(); }
   if (a==='sub') return openSub(TAB, v);
   if (a==='myreq'){ LAYER={type:'myreq',hl:v}; render(); return; }
@@ -950,6 +1014,7 @@ app.addEventListener('click', e=>{
   if (a==='chip'){ const ta=document.getElementById('desc'); const t=p.chips[+v]; const parts=ta.value.split(/\.\s*/).map(x=>x.trim()).filter(Boolean); const i=parts.indexOf(t); if(i>=0) parts.splice(i,1); else parts.push(t); ta.value = parts.join('. '); p.val=ta.value; syncDesc(); ta.focus(); return; }
   if (a==='desc'){ const t=document.getElementById('desc').value.trim(); if(t.length<10) return; PROMPT=null; return p.resolve(t); }
   if (a==='phone'){ const n=(document.getElementById('ph').value||'').replace(/\D/g,''); if(n.length!==10){ document.getElementById('ph').style.borderColor='#B3261E'; return; } PROMPT=null; return p.resolve(n); }
+  if (a==='chgnum'){ PROMPT=null; return p.resolve('__change'); }
   if (a==='resend'){ p.sent=Date.now(); return otpTimer(); }
   if (a==='otp'){ const c=[...app.querySelectorAll('[data-otp]')].map(i=>i.value).join(''); if(c.length<4){ PROMPT_ERR='Enter all 4 digits'; return render(); } PROMPT=null; return p.resolve(c); }
 });
@@ -961,6 +1026,7 @@ document.getElementById('simOpen').addEventListener('change',e=>{
   else REQS.splice(0,REQS.length);
   if (VIEW==='home'||VIEW==='reqs') render();
 });
+document.getElementById('simDay').addEventListener('click',()=>{ if(!SESSION) return; closeSession('No failed payment in 24 hours'); if(VIEW==='flow'||VIEW==='resumeask') VIEW='home'; HOMETOAST='24 hours passed with no failed card payment, so the open fix closed as resolved.'; if(VIEW==='home'||VIEW==='pick') render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},3500); });
 goHome();
 </script>
 </body>
