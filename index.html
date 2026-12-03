@@ -203,11 +203,11 @@ body{font-variant-numeric:tabular-nums}
 .appbar{height:56px;padding:0 8px;border-bottom:1px solid var(--hair);background:#fff}
 .ab-t{font-size:17px;line-height:24px;font-weight:600}
 /* conversation */
-.thread{padding:16px 16px 24px;gap:16px;background:#fff}
+.thread{padding:16px 16px 24px;gap:24px;background:#fff}
 .thread>:first-child{margin-top:auto}
 .bot{font-size:15px;line-height:22px;max-width:none;color:var(--ink)}
 .bot b{font-weight:600}
-.bot.q{font-size:16px;line-height:22px;font-weight:600;margin-top:8px}
+.bot.q{font-size:16px;line-height:22px;font-weight:600;margin-top:0}
 .bot.q.past{font-size:14px;line-height:20px;font-weight:400;color:var(--mut);margin-top:0}
 .bot.err{color:#A33A3A}
 .bot ol{margin:8px 0 0;padding-left:24px;display:flex;flex-direction:column;gap:8px}
@@ -219,16 +219,17 @@ body{font-variant-numeric:tabular-nums}
 .ctx button{border:none;background:none;padding:0;font:inherit;color:var(--ink);font-weight:500;text-decoration:underline}
 .divider{font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut)}
 .divider::before,.divider::after{background:var(--hair)}
-.thread>.divider{margin:8px 0}
+.thread>.divider{margin:0}
 /* option lists */
 .olist{border:none;border-radius:16px;background:var(--fillx);overflow:hidden}
 .orow{background:var(--fillx);min-height:48px;padding:8px 16px;gap:16px;border-bottom:1px solid #fff}
+.orow:last-child{border-bottom:none}
 .orow:active{background:#E8E8E4}
 .orow .ot{font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
 .orow .od{font-size:13px;line-height:18px;color:var(--ink2);margin-top:0}
 .orow.muted .ot{color:var(--ink2);font-weight:400}
 .orow .oi,.orow .oic{width:40px;height:40px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ohdr{background:#fff;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink2);padding:16px 16px 8px;border:none}
+.ohdr{background:none;text-transform:none;letter-spacing:0;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);padding:8px 0 0;border:none}
 .picklist{background:#fff}
 .picklist .ph,.hsec{text-transform:none;letter-spacing:0;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);padding:16px 16px 8px;margin:0}
 .hsec{padding:0 0 8px}
@@ -1016,7 +1017,8 @@ function renderCard(m, active){
 }
 function renderPrompt(p){
   if (!p) return '';
-  if (p.type==='list') return `<div class="olist m">${p.items.map((x,i)=> x.hdr ? `<div class="ohdr">${esc(x.hdr)}</div>` : `<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,17,x.muted?'#5A6580':'#1E8E4F')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#8A93A8')}</button>`).join('')}</div>`;
+  if (p.type==='list'){ const groups=[]; p.items.forEach((x,i)=>{ if(x.hdr){ groups.push({h:x.hdr,rows:[]}); return; } if(!groups.length||(x.muted&&groups.some(g=>g.h))) groups.push({h:null,rows:[]}); groups[groups.length-1].rows.push([x,i]); });
+    return `<div class="m" style="display:flex;flex-direction:column;gap:8px">${groups.map(g=>`${g.h?`<div class="ohdr">${esc(g.h)}</div>`:''}<div class="olist">${g.rows.map(([x,i])=>`<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,17,x.muted?'#5A6580':'#1E8E4F')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#8A93A8')}</button>`).join('')}</div>`).join('')}</div>`; }
   if (p.type==='pills' && p.auto) return `<div class="acts m"><button class="b p" data-act="pill:0">${esc((typeof p.items[0]==='string'?p.items[0]:p.items[0].t))} · ${p.auto}s</button></div><div class="cs">Starts by itself if the screen doesn't respond</div>`;
   if (p.type==='pills') return `<div class="pills m">${p.items.map((x,i)=>{ x=typeof x==='string'?{t:x}:x; return `<button class="pill ${x.go?'go':''} ${x.ticket?'ticket':''} ${x.cancel?'cancel':''}" data-act="pill:${i}">${x.ticket?ic('ticket',15):''}${esc(x.t)}${p.auto&&i===0?` <span style="opacity:.7;font-weight:400">· starts in ${p.auto}s</span>`:''}${x.d?`<span style="font-weight:400;opacity:.65">· ${x.d}</span>`:''}</button>`;}).join('')}</div>`;
   if (p.type==='act') return `<div class="acts m">${p.items.map((x,i)=>`<button class="b ${i===0?'p':x.sec?'s':'t'}" data-act="pill:${i}">${esc(x.t)}</button>`).join('')}</div>`;
@@ -1087,7 +1089,7 @@ function renderLayer(){
   return '';
 }
 function render(){
-  let lastQ=-1; T.forEach((m,i)=>{ if(m.k==='bot'&&m.q) lastQ=i; }); if(!PROMPT) lastQ=T.length;
+  let lastMe=-1; T.forEach((m,i)=>{ if(m.k==='me') lastMe=i; }); const lastQ=lastMe;
   const msgs = T.map((m,idx)=>{
     const A = idx>=SEEN?'m':'';
     if (m.k==='typing') return `<div class="${A}"><div class="typing"><i></i><i></i><i></i></div></div>`;
