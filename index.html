@@ -208,6 +208,7 @@ input,textarea{font-family:inherit;color:inherit}
       <li><b>One open conversation at a time,</b> only for fixes that need waiting: card reader (try a payment), <b>Update tonight</b> (24 hours count from the 11 PM install), and battery draining, sudden shutdown and auto restart (watch for a day). Starting another one asks before closing the first. Everything else finishes in one sitting.</li>
       <li><b>Pick up where you left off.</b> Choosing the same issue again resumes the open fix instead of re-running the check.</li>
       <li><b>Wi-Fi first</b> before a firmware update, and a <b>restart warning</b> before it starts.</li>
+      <li><b>Hardware fault:</b> when the check finds a faulty part, the merchant goes straight to a request, with no steps to try.</li>
       <li><b>Contact number</b> is typed in, never pre-filled, and can be anyone who will answer. Change number and resend on the code step.</li>
       <li><b>One clear next step.</b> Touch test and request summary: one main button, the rest as a quiet link.</li>
     </ul>
@@ -234,6 +235,7 @@ input,textarea{font-family:inherit;color:inherit}
       <label><input type="checkbox" id="simTouch"> Touch screen fully dead</label>
       <label><input type="checkbox" id="simFw"> Card reader firmware is up to date</label>
       <label><input type="checkbox" id="simData" checked> Device is on mobile data (no Wi-Fi)</label>
+      <label><input type="checkbox" id="simHw"> Check finds a hardware fault</label>
     </div>
     <button id="simDay" class="pill" style="margin-bottom:6px;font-size:13px;min-height:34px" disabled>Time is up (close the open fix)</button>
     <p style="font-size:12px;color:var(--ink3);margin:0 0 12px">Counts as "closed, not confirmed", not as fixed.</p>
@@ -471,6 +473,9 @@ async function runIssue(){
   if (it.t==='D') return touchTest(1);
   if (it.t==='B'){ const r=await merchantSteps(); return r?resolved():escalate(); }
   if (!await diagnose()) return;
+  if (sim('simHw')){ const part={battery:'battery',network:'network module',card:'card reader',printer:'printer',display:'screen',hang:'main board',damage:'device'}[C.sub]||'device';
+    await bot(`The check found a <b>fault in the ${part}</b> that needs a technician, so there's nothing for you to try.`);
+    C.found=(C.found||[]).concat([`Hardware fault in the ${part}`]); C.reason=`I'll raise a request so the <b>${teamOf(it.route)}</b> can take over.`; return confirmTicket(); }
   if (it.t==='G'){ await bot('I\'ve raised a <b>battery replacement</b> request for you, so you don\'t need to do anything.'); C.priority=true; return confirmTicket(true); }
   return afterDiagnosis();
 }
