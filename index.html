@@ -205,7 +205,7 @@ input,textarea{font-family:inherit;color:inherit}
     <ul>
       <li><b>Device only.</b> Payments, Settlement and Account are removed from Log a complaint.</li>
       <li><b>Try a payment, then come back.</b> No ₹1 test transactions. After a card reader fix, the merchant is asked to try a real card payment. The fix waits as an <b>In progress</b> card on Help &amp; Support until they answer, or closes after 24 hours. If it failed, they say how the card was used (chip, swipe or tap), which goes into the request.</li>
-      <li><b>One open conversation at a time,</b> only for fixes that need waiting: card reader (try a payment), <b>Update tonight</b> (24 hours count from the 11 PM install), and battery draining, sudden shutdown and auto restart (watch for a day). Starting another one asks before closing the first. Everything else finishes in one sitting.</li>
+      <li><b>One open conversation at a time,</b> only for fixes that need waiting: card reader (try a payment) and battery draining, sudden shutdown and auto restart (watch for a day). Starting another one asks before closing the first. Everything else finishes in one sitting.</li>
       <li><b>Pick up where you left off.</b> Choosing the same issue again resumes the open fix instead of re-running the check.</li>
       <li><b>Wi-Fi first</b> before a firmware update, and a <b>restart warning</b> before it starts.</li>
       <li><b>Hardware fault:</b> when the check finds a faulty part, the merchant goes straight to a request, with no steps to try.</li>
@@ -220,7 +220,6 @@ input,textarea{font-family:inherit;color:inherit}
     <h3>Try</h3>
     <ul>
       <li>Card reader › Chip / swipe not working (leave, then use the In progress card)</li>
-      <li>Card reader › Tap / contactless › Update tonight instead</li>
       <li>Battery &amp; charging › Draining fast (then start a card reader fix to see the replace check)</li>
       <li>Display and touch › Touch not working</li>
       <li>Printer › Not printing</li>
@@ -533,25 +532,17 @@ async function firmware(){
   await bot('A <b>firmware update</b> should fix this. It\'s about <b>40 MB</b>.');
   if (sim('simData') && !C.wifi){
     card({type:'notice',kind:'info',text:'You\'re on mobile data. Connect to Wi-Fi to save your data plan.'});
-    const w = await ask({type:'act',items:[{t:'Connect to Wi-Fi'},{t:'Use mobile data (about 40 MB)',sec:true},{t:'Update tonight instead'}]}); me(w);
+    const w = await ask({type:'act',items:[{t:'Connect to Wi-Fi'},{t:'Use mobile data (about 40 MB)',sec:true}]}); me(w);
     if (w==='Connect to Wi-Fi'){ await new Promise(res=>{ LAYER={type:'wifi',on:false,done:()=>{ LAYER=null; render(); res(); }}; render(); }); guard(r); C.wifi=true; T.push({k:'divider',text:'Connected to Sharma Stores Wi-Fi · '+now()}); render(); }
-    else if (w.startsWith('Update tonight')) return scheduleTonight();
   }
   await bot('Your device will <b>restart</b> to install it. It takes about <b>3 minutes</b> and you can\'t take payments meanwhile. You\'ll come back to this screen after it restarts.');
-  const a = await ask({type:'act',items:[{t:'Update now'},{t:'Update tonight instead'}]}); me(a);
-  if (a!=='Update now') return scheduleTonight();
+  const a = await ask({type:'act',items:[{t:'Update now'}]}); me(a);
   const k = card({type:'fix',title:'Updating firmware',items:[{t:'Downloading update',st:'wait'},{t:'Installing',st:'wait'}],state:'run'});
   for (const x of k.items){ x.st='run'; render(); await sleep(1000); guard(r); x.st='done'; render(); }
   k.state='done'; k.title='Firmware installed'; render();
   await reboot(); guard(r);
   C.done.push('Firmware updated'); T.push({k:'divider',text:'Device restarted · firmware updated · '+now()}); render();
   return verify('fix');
-}
-async function scheduleTonight(){
-  await bot('Okay. I\'ll install it <b>tonight at 11 PM</b>. Keep the device on the charger. Tomorrow, try a card payment and come back to Help &amp; Support to tell us how it went.'); C.done.push('Firmware update scheduled for tonight');
-  const b = await ask({type:'act',items:[{t:'Okay'},{t:'Raise a request now instead'}]}); me(b);
-  if (b==='Okay') return payOutcome('tonight', true);
-  C.forceTicket=true; return false;
 }
 /* Restart: chat resumes after boot */
 async function restart(){
@@ -648,10 +639,9 @@ async function verify(after){
 function syncDay(){ const b=document.getElementById('simDay'); if(b) b.disabled=!SESSION; }
 const KIND={
   pay:{q:'Did your card payment work?',ok:'It worked',fail:'Still not working'},
-  tonight:{q:'Update installs tonight at 11 PM. Try a card payment tomorrow.',ok:'It worked',fail:'Still not working'},
   watch:{q:'Is it still happening?',ok:'It\'s fine now',fail:'Still happening'}};
 function leave(kind){ return new Promise(res=>{
-  const n=new Date(), until = kind==='tonight' ? '11 PM tomorrow' : n.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' tomorrow';
+  const n=new Date(), until = n.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' tomorrow';
   SESSION={run:RUN,T,C,resolve:res,kind,until,sub:C.sub,title:(C.sub==='card'?'Card reader':DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now()};
   T=[]; PROMPT=null; LAYER=null; SEEN=0;
   VIEW='home';
@@ -669,7 +659,6 @@ async function tryPayment(){
 }
 async function payOutcome(kind, first){
   const out = await waitFor(kind);
-  if (kind==='tonight'){ C.done=C.done.filter(x=>!/scheduled/.test(x)); C.done.push('Firmware updated overnight'); }
   if (out==='open'){
     await bot('Did the card payment go through?',{q:true});
     const b = await ask({type:'pills',items:[{t:'Yes, it worked',go:true},{t:'No, it failed'}]}); me(b);
