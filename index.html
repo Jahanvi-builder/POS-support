@@ -325,6 +325,55 @@ body{font-variant-numeric:tabular-nums}
 .olist.plain .ot{font-size:16px;line-height:24px;font-weight:400;color:var(--ink)}
 .olist.plain .od{font-size:12px;line-height:18px;color:var(--ink2)}
 .olist.plain .orow.muted .ot{color:var(--ink)}
+
+/* ================= v5.3 POS language =================
+   Base: POS Figma (Cool Grey ink, Grey/100 lines, Pine green, white surfaces, plain rows).
+   Kept from Guide: plain bot text, reply bubble, chips with arrow, one card structure, tags. */
+:root{--ink:#2C3448;--ink2:#495678;--mut:#6D7893;--dis:#A9B0C2;--hair:#DADADA;--line2:#EEF0F3;--fillx:#EEF0F3;--subx:#F6F7F9;--gp:#DCF6E7;--gpp:#C6EFD7;--gt:#003323;--g6x:#003323;--t3:#003323}
+.appbar{border-bottom:none;box-shadow:0 1px 1px rgba(0,0,0,.16);position:relative;z-index:2}
+.ab-t{font-size:18px;line-height:27px;font-weight:500;color:var(--ink)}
+.bot{font-size:16px;line-height:24px}
+.bot.q{font-size:16px;line-height:24px;font-weight:600}
+.bot.q.past{font-size:14px;line-height:21px;color:var(--mut)}
+.me>*{background:var(--fillx);border-radius:16px;font-size:14px;line-height:21px;font-weight:400}
+.ctx{font-size:12px;line-height:18px;color:var(--mut)}
+.ctx::before,.ctx::after{background:var(--hair)}
+/* chips: white, grey outline */
+.pill,.pill.go,.pill.ticket,.pill.cancel{background:#fff;border:1px solid var(--hair);min-height:40px;border-radius:20px;color:var(--ink);font-weight:500}
+.pill:active{background:var(--subx);border:1px solid var(--hair)}
+.pill.chipon{background:var(--gp);border-color:var(--gp);color:var(--gt)}
+#app .pill::after{color:var(--mut)}
+/* lists in the conversation: white, hairline card, POS rows */
+.olist{background:#fff;border:1px solid var(--hair);border-radius:8px}
+.orow{background:#fff;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line2)}
+.orow:active{background:var(--subx)}
+.orow .ot{font-size:16px;line-height:24px;font-weight:400}
+.orow .od{font-size:12px;line-height:18px}
+.orow .oi,.orow .oic{width:24px;height:24px;background:none;border-radius:0}
+.ohdr{font-size:12px;line-height:18px;color:var(--mut)}
+.olist.plain,.olist.hlist{border:none;border-radius:0}
+.olist.hlist .orow{background:#fff;border:none;padding:8px 0;min-height:56px}
+.picklist .ph,.hsec{font-size:16px;line-height:24px;font-weight:600;color:var(--ink)}
+.hsec{padding:0 0 8px}
+/* buttons */
+.b.p,.btn.primary{background:var(--gp);color:var(--gt);font-weight:600}
+.b.s,.btn.sec{background:#fff;border:1px solid var(--hair);color:var(--ink)}
+.b.s:active,.btn.sec:active{background:var(--subx)}
+.b[disabled],.btn[disabled]{background:var(--line2);color:var(--dis);border:none}
+/* cards, tags, inputs: POS radii */
+.card,.fixcard,.tres,.ipcard,.p1qr{border:1px solid var(--hair);border-radius:8px}
+.card.sum .kv,.chk,.fixcard .li,.lrow,.rfoot{border-top-color:var(--line2)}
+.ct{font-size:14px;line-height:21px}
+.cs,.kv,.lt+.ld,.ld{font-size:12px;line-height:18px}
+.tag,.iptag{border-radius:4px;font-size:12px}
+.tag.ok{background:#DCF6E7;color:#003323}
+.tl,.fixcard .fic{background:var(--gp)}
+.inp,.otp input{border:1px solid var(--hair);border-radius:8px}
+.inp:focus,.otp input:focus{border-color:var(--gt);box-shadow:0 0 0 2px rgba(0,51,35,.12);outline:none}
+.danger{border-radius:8px}
+.htoast{border-radius:8px;background:var(--ink)}
+.poshome{background:#F6F7F9}
+.cnt{background:var(--gt)}
 </style>
 </head>
 <body>
@@ -1013,7 +1062,7 @@ function renderCard(m, active){
    case 'tips': return `<div class="card">${m.tips.map(([i,t,d])=>`<div style="display:flex;gap:10px"><span style="width:32px;height:32px;border-radius:9px;background:var(--amber50);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(i,16,'#8A5A00')}</span><div><div style="font-size:14px;font-weight:600">${esc(t)}</div><div class="cs">${esc(d)}</div></div></div>`).join('')}</div>`;
    case 'ledger': { const n=m.steps.filter(s=>s.st==='ok').length;
      return `<div class="card"><div class="ch"><div class="ct" style="flex:1">Steps to try</div><div class="cs">${n} of ${m.steps.length} done</div></div><div class="ledger">${m.steps.map((s,i)=>{
-       const cls = s.st==='checking'?'cur':s.st; const num = s.st==='ok'?ic('check',14,'#1B6B3A',3):s.st==='no'?ic('close',13,'#5A6580',3):s.st==='lock'?ic('lock',12,'#8A93A8',2.4):i+1;
+       const cls = s.st==='checking'?'cur':s.st; const num = s.st==='ok'?ic('check',14,'#1B6B3A',3):s.st==='no'?ic('close',13,'#5A6580',3):s.st==='lock'?ic('lock',12,'#2C3448',2.4):i+1;
        const act = s.st==='cur'&&active ? `<div class="lact acts"><button class="b p" data-act="led:done">Done</button><button class="b t" data-act="led:cant">I can't do this</button></div>` : '';
        const res = s.st==='checking' ? `<div class="lres" style="display:flex;gap:6px;align-items:center;color:var(--ink3)"><span class="spin" style="width:12px;height:12px;border-width:2px"></span>${m.watch==='charge'?'Checking if it\'s charging…':'Checking the connection…'}</div>` : s.res?`<div class="lres" style="color:${/still|Couldn/.test(s.res)?'#8A5A00':'#1E7A45'}">${esc(s.res)}</div>`:'';
        return `<div class="lrow ${cls}"><span class="lnum">${num}</span><div style="flex:1"><div class="lt">${esc(s.t)}</div><div class="ld">${esc(s.d)}</div>${res}${act}</div></div>`;}).join('')}</div></div>`; }
@@ -1032,7 +1081,7 @@ function renderCard(m, active){
 function renderPrompt(p){
   if (!p) return '';
   if (p.type==='list'){ const groups=[]; p.items.forEach((x,i)=>{ if(x.hdr){ groups.push({h:x.hdr,rows:[]}); return; } if(!groups.length||(x.muted&&groups.some(g=>g.h))) groups.push({h:null,rows:[]}); groups[groups.length-1].rows.push([x,i]); });
-    return `<div class="m" style="display:flex;flex-direction:column;gap:8px">${groups.map(g=>`${g.h?`<div class="ohdr">${esc(g.h)}</div>`:''}<div class="olist">${g.rows.map(([x,i])=>`<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,17,x.muted?'#5A6580':'#1E8E4F')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#8A93A8')}</button>`).join('')}</div>`).join('')}</div>`; }
+    return `<div class="m" style="display:flex;flex-direction:column;gap:8px">${groups.map(g=>`${g.h?`<div class="ohdr">${esc(g.h)}</div>`:''}<div class="olist">${g.rows.map(([x,i])=>`<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,24,x.muted?'#6D7893':'#2C3448')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#2C3448')}</button>`).join('')}</div>`).join('')}</div>`; }
   if (p.type==='pills' && p.auto) return `<div class="acts m"><button class="b p" data-act="pill:0">${esc((typeof p.items[0]==='string'?p.items[0]:p.items[0].t))} · ${p.auto}s</button></div><div class="cs">Starts by itself if the screen doesn't respond</div>`;
   if (p.type==='pills') return `<div class="pills m">${p.items.map((x,i)=>{ x=typeof x==='string'?{t:x}:x; return `<button class="pill ${x.go?'go':''} ${x.ticket?'ticket':''} ${x.cancel?'cancel':''}" data-act="pill:${i}">${x.ticket?ic('ticket',15):''}${esc(x.t)}${p.auto&&i===0?` <span style="opacity:.7;font-weight:400">· starts in ${p.auto}s</span>`:''}${x.d?`<span style="font-weight:400;opacity:.65">· ${x.d}</span>`:''}</button>`;}).join('')}</div>`;
   if (p.type==='act') return `<div class="acts m">${p.items.map((x,i)=>`<button class="b ${i===0?'p':x.danger?'d':x.sec?'s':'t'}" data-act="pill:${i}">${esc(x.t)}</button>`).join('')}</div>`;
@@ -1070,9 +1119,9 @@ function renderReqs(hl,back){
 function renderHome(){
   const open=REQS.length; const sw=document.getElementById('simOpen'); if(sw) sw.checked=open>0;
   const rows={
-    req:`<button class="orow hrow" data-act="reqs"><span class="oic">${ic('ticket',18,'#1E8E4F')}</span><span class="ot">My Requests<span class="od">View all Open and Close Requests</span></span>${open?`<span class="cnt" aria-label="${open} open">${open}</span>`:''}${ic('right',18,'#8A93A8')}</button>`,
-    log:`<button class="orow hrow" data-act="to-pick"><span class="oic">${ic('chat',18,'#1E8E4F')}</span><span class="ot">Log a Complaint<span class="od">Fix a problem with this device</span></span>${ic('right',18,'#8A93A8')}</button>`,
-    roll:`<button class="orow hrow" data-act="roll"><span class="oic">${ic('printer',18,'#1E8E4F')}</span><span class="ot">Request Paper Roll</span>${ic('right',18,'#8A93A8')}</button>`};
+    req:`<button class="orow hrow" data-act="reqs"><span class="oic">${ic('ticket',24,'#2C3448')}</span><span class="ot">My Requests<span class="od">View all Open and Close Requests</span></span>${open?`<span class="cnt" aria-label="${open} open">${open}</span>`:''}${ic('right',18,'#2C3448')}</button>`,
+    log:`<button class="orow hrow" data-act="to-pick"><span class="oic">${ic('chat',24,'#2C3448')}</span><span class="ot">Log a Complaint<span class="od">Fix a problem with this device</span></span>${ic('right',18,'#2C3448')}</button>`,
+    roll:`<button class="orow hrow" data-act="roll"><span class="oic">${ic('printer',24,'#2C3448')}</span><span class="ot">Request Paper Roll</span>${ic('right',18,'#2C3448')}</button>`};
   const order = open?['req','log','roll']:['log','req','roll'];
   return `<div class="appbar"><button class="iconbtn" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Help & Support</div></div>
    <div style="flex:1;min-height:0;overflow-y:auto;background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:16px">
@@ -1108,7 +1157,7 @@ function render(){
     const A = idx>=SEEN?'m':'';
     if (m.k==='typing') return `<div class="${A}"><div class="typing"><i></i><i></i><i></i></div></div>`;
     if (m.k==='bot') return `<div class="${A} bot ${m.err?'err':''} ${m.q?'q':''} ${m.q&&idx<lastQ?'past':''}">${m.html}</div>`;
-    if (m.k==='me') return `<div class="${A} me">${m.edit?`<button data-act="edit:${idx}" aria-label="Change answer: ${esc(m.text)}">${esc(m.text)}${ic('edit',13,'#8A93A8')}</button>`:`<div>${esc(m.text)}</div>`}</div>`;
+    if (m.k==='me') return `<div class="${A} me">${m.edit?`<button data-act="edit:${idx}" aria-label="Change answer: ${esc(m.text)}">${esc(m.text)}${ic('edit',13,'#2C3448')}</button>`:`<div>${esc(m.text)}</div>`}</div>`;
     if (m.k==='divider') return `<div class="${A} divider">${esc(m.text)}</div>`;
     if (m.k==='card') return `<div class="${A}">${renderCard(m, PROMPT && PROMPT.card===m)}</div>`;
   }).join('');
