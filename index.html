@@ -1014,7 +1014,7 @@ async function confirmTicket(auto){
   for(;;){
     await bot('Which number should our team call?',{q:true});
     const num = await ask({type:'phone'}); me('+91 '+num); C.phone='+91 '+num;
-    await bot(`Enter the 4-digit code we sent to <b>${esc(C.phone)}</b>.`);
+    await bot(`Enter the 4-digit code we sent to <b style="white-space:nowrap">${esc(C.phone)}</b>.`);
     PROMPT_ERR=''; let code;
     for(;;){ code = await ask({type:'otp'}); if(code==='__change') break; if(code!=='0000') break; PROMPT_ERR='That code doesn\'t match. Check the SMS and try again.'; }
     PROMPT_ERR='';
@@ -1092,7 +1092,7 @@ function renderPrompt(p){
      <div class="cs" id="dh">${esc(p.help)}</div>
      <div class="acts"><button class="b p" data-act="desc" ${p.val.trim().length>=10?'':'disabled'}>Continue</button></div></div>`;
   if (p.type==='phone') return `<div class="m" style="display:flex;flex-direction:column;gap:16px"><label class="flabel" for="ph">Mobile number${REQM}</label><input class="inp" id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="off"><div class="cs">Someone will call this number. It can be yours or a staff member's.</div><div class="acts"><button class="b p" data-act="phone">Send code</button></div></div>`;
-  if (p.type==='otp') return `<div class="m" style="display:flex;flex-direction:column;gap:16px"><div class="otp ${PROMPT_ERR?'bad':''}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" data-otp="${i}" aria-label="Digit ${i+1}">`).join('')}</div>${PROMPT_ERR?`<div class="cs" style="color:#A33A3A" role="alert">${PROMPT_ERR}</div>`:''}<div class="acts"><button class="b p" data-act="otp">Verify</button><button class="b t" data-act="chgnum">Change number</button></div><div class="cs" id="rs"></div></div>`;
+  if (p.type==='otp') return `<div class="m" style="display:flex;flex-direction:column;gap:16px"><div class="otp ${PROMPT_ERR?'bad':''}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" data-otp="${i}" aria-label="Digit ${i+1}">`).join('')}</div>${PROMPT_ERR?`<div class="cs" style="color:#A33A3A;margin-top:-8px" role="alert">${PROMPT_ERR}</div>`:''}<div class="cs" id="rs" style="margin-top:-8px;min-height:18px"></div><div class="acts"><button class="b p" data-act="otp">Verify</button><button class="b t" data-act="chgnum">Change number</button></div></div>`;
   return '';
 }
 function renderPicker(){
@@ -1188,7 +1188,7 @@ function render(){
   if (PROMPT&&PROMPT.type==='phone'){ const f=document.getElementById('ph'); f&&f.focus(); }
 }
 let otpT; function otpTimer(){ clearTimeout(otpT); const el=document.getElementById('rs'); if(!el||!PROMPT) return; const left=30-Math.floor((Date.now()-PROMPT.sent)/1000);
-  el.innerHTML = left>0?`Resend code in 0:${String(left).padStart(2,'0')}`:`Didn't get it? <button data-act="resend" style="border:none;background:none;color:var(--g600);font-weight:600;padding:0">Resend code</button>`; if(left>0) otpT=setTimeout(otpTimer,1000); }
+  el.innerHTML = left>0?`Didn't get it? Resend in 0:${String(left).padStart(2,'0')}`:`Didn't get it? <button data-act="resend" style="border:none;background:none;color:var(--gt);font-weight:600;padding:8px 0;font:inherit;font-weight:600">Resend code</button>`; if(left>0) otpT=setTimeout(otpTimer,1000); }
 
 app.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
