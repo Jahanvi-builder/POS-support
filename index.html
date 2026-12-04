@@ -1130,7 +1130,7 @@ function render(){
   const oldTh = app.querySelector('.thread'); const oldTop = oldTh ? oldTh.scrollTop : 0;
   const cat = CATS.find(c=>c.id===C.cat), subN = C.sub ? (C.cat==='device'?DEVICE[C.sub].n:NONDEV[C.cat].subs[C.sub].n) : 'Something else';
   app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div>
-   <div class="thread ${(PROMPT&&PROMPT.lift)||C.lift?'lift':''}" role="log" aria-live="polite"><div class="ctx"><span>${esc(subN)} · <button data-act="to-pick">Change</button></span></div>${msgs}${inline}</div>${renderLayer()}`;
+   <div class="thread ${(PROMPT&&PROMPT.lift)||C.lift?'lift':''}" role="log" aria-live="polite"><div class="ctx"><span>${esc(subN)}</span></div>${msgs}${inline}</div>${renderLayer()}`;
   SEEN=T.length; LASTP=PROMPT;
   const th=app.querySelector('.thread'); th.scrollTop=oldTop;
   if (th.scrollHeight-th.clientHeight-oldTop>4) requestAnimationFrame(()=>th.scrollTo({top:th.scrollHeight,behavior:'smooth'}));
