@@ -379,6 +379,17 @@ body{font-variant-numeric:tabular-nums}
 .picklist .ph{font-size:18px;line-height:27px}
 .olist:not(.plain):not(.hlist) .orow .ot{font-size:14px;line-height:21px;font-weight:400}
 .olist:not(.plain):not(.hlist) .orow{min-height:48px}
+/* consistency pass */
+.acts{gap:8px 24px}
+.b.t,.qlink{padding:0;text-decoration:none;color:var(--gt);font-weight:600;font-size:14px;min-height:48px;background:none;border:none}
+.b.t:active,.qlink:active{background:none;opacity:.6}
+.act{gap:0;align-items:flex-start}
+.card.sum .kv{flex-direction:column;align-items:flex-start;gap:0}
+.card.sum .kv .v{text-align:left;font-weight:500}
+.card.sum .kv .k{font-size:12px}
+.hlist .hrow{min-height:56px;padding:8px 0}
+.hlist .hrow .ot{font-size:16px;line-height:24px;font-weight:400}
+.hlist .hrow .od{font-size:12px;line-height:18px;margin-top:0}
 </style>
 </head>
 <body>
@@ -1017,12 +1028,13 @@ async function confirmTicket(auto){
   for(;;){
     await bot('Which number should our team call?',{q:true});
     const num = await ask({type:'phone'}); me('+91 '+num); C.phone='+91 '+num;
-    await bot(`Enter the 4-digit code we sent to <b style="white-space:nowrap">${esc(C.phone)}</b>.`);
+    await bot(`We sent a code to <b style="white-space:nowrap">${esc(C.phone)}</b>`);
+    await bot('Enter the 4-digit code',{q:true});
     PROMPT_ERR=''; let code;
     for(;;){ code = await ask({type:'otp'}); if(code==='__change') break; if(code!=='0000') break; PROMPT_ERR='That code doesn\'t match. Check the SMS and try again.'; }
     PROMPT_ERR='';
     if (code==='__change'){ me('Change number'); continue; }
-    me('Code entered'); break;
+    me('Number verified'); break;
   }
   return submitTicket();
 }
@@ -1122,9 +1134,9 @@ function renderReqs(hl,back){
 function renderHome(){
   const open=REQS.length; const sw=document.getElementById('simOpen'); if(sw) sw.checked=open>0;
   const rows={
-    req:`<button class="orow hrow" data-act="reqs"><span class="oic">${ic('ticket',24,'#2C3448')}</span><span class="ot">My Requests<span class="od">View all Open and Close Requests</span></span>${open?`<span class="cnt" aria-label="${open} open">${open}</span>`:''}${ic('right',18,'#2C3448')}</button>`,
-    log:`<button class="orow hrow" data-act="to-pick"><span class="oic">${ic('chat',24,'#2C3448')}</span><span class="ot">Log a Complaint<span class="od">Fix a problem with this device</span></span>${ic('right',18,'#2C3448')}</button>`,
-    roll:`<button class="orow hrow" data-act="roll"><span class="oic">${ic('printer',24,'#2C3448')}</span><span class="ot">Request Paper Roll</span>${ic('right',18,'#2C3448')}</button>`};
+    req:`<button class="orow hrow" data-act="reqs"><span class="oic">${ic('ticket',24,'#2C3448')}</span><span class="ot">My requests<span class="od">See all open and closed requests</span></span>${open?`<span class="cnt" aria-label="${open} open">${open}</span>`:''}${ic('right',18,'#2C3448')}</button>`,
+    log:`<button class="orow hrow" data-act="to-pick"><span class="oic">${ic('chat',24,'#2C3448')}</span><span class="ot">Log a complaint<span class="od">Fix a problem with this device</span></span>${ic('right',18,'#2C3448')}</button>`,
+    roll:`<button class="orow hrow" data-act="roll"><span class="oic">${ic('printer',24,'#2C3448')}</span><span class="ot">Request paper roll</span>${ic('right',18,'#2C3448')}</button>`};
   const order = open?['req','log','roll']:['log','req','roll'];
   return `<div class="appbar"><button class="iconbtn" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Help & Support</div></div>
    <div style="flex:1;min-height:0;overflow-y:auto;background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:16px">
@@ -1209,7 +1221,7 @@ app.addEventListener('click', e=>{
   if (a==='myreq'){ LAYER={type:'myreq',hl:v}; render(); return; }
   if (a==='home') return goHome();
   if (a==='reqs'){ VIEW='reqs'; HOMETOAST=''; return render(); }
-  if (a==='roll'){ HOMETOAST='Request Paper Roll stays as it is today. It is not part of this prototype.'; render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},2500); return; }
+  if (a==='roll'){ HOMETOAST='Request paper roll stays as it is today. It is not part of this prototype.'; render(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},2500); return; }
   if (a==='closelayer' && LAYER && LAYER.type==='myreq'){ LAYER=null; render(); return; }
     if (a==='poshelp' && LAYER && LAYER.type==='poshome'){ LAYER=null; return render(); }
   if (a==='tt' && LAYER && LAYER.tap) return LAYER.tap(+v);
