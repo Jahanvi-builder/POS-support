@@ -246,6 +246,7 @@ body{font-variant-numeric:tabular-nums}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .b{min-height:48px;border:none;border-radius:24px;padding:0 16px;font:inherit;font-size:14px;line-height:20px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .b.p{background:var(--gp);color:var(--gt)}.b.p:active{background:var(--gpp)}
+.b.d{background:#FDECEA;color:#B3261E}.b.d:active{background:#F9D9D5}
 .b.s{background:var(--fillx);color:var(--ink)}.b.s:active{background:#E8E8E4}
 .b.t{background:none;color:var(--gt);font-weight:600;text-decoration:none;padding:0 16px}.b.t:active{background:var(--fillx)}
 .flabel{font-size:14px;line-height:20px;font-weight:500;color:var(--ink);margin-bottom:-8px}
@@ -947,10 +948,10 @@ async function confirmTicket(auto){
       help:'Add at least 10 characters'}); C.desc=d; me(d);
     await bot('I\'ll create a support request with these details:');
     card({type:'summary'});
-    a = await ask({type:'act',items:[{t:'Create request'},{t:'Edit details',sec:true},{t:'Cancel'}]}); me(a);
+    a = await ask({type:'act',items:[{t:'Create request'},{t:'Edit details',sec:true},{t:'Cancel',danger:true}]}); me(a);
     if (a!=='Edit details') break;
   }
-  if (a==='Cancel'){ await bot('Okay, I haven\'t raised anything.'); return endPills(); }
+  if (a==='Cancel'){ if(SESSION) closeSession('Cancelled by merchant'); HOMETOAST='Cancelled. Nothing was raised and your answers were cleared.'; goHome(); setTimeout(()=>{HOMETOAST=''; if(VIEW==='home') render();},4000); return; }
   for(;;){
     await bot('Which number should our team call?',{q:true});
     const num = await ask({type:'phone'}); me('+91 '+num); C.phone='+91 '+num;
@@ -1024,7 +1025,7 @@ function renderPrompt(p){
     return `<div class="m" style="display:flex;flex-direction:column;gap:8px">${groups.map(g=>`${g.h?`<div class="ohdr">${esc(g.h)}</div>`:''}<div class="olist">${g.rows.map(([x,i])=>`<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,17,x.muted?'#5A6580':'#1E8E4F')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#8A93A8')}</button>`).join('')}</div>`).join('')}</div>`; }
   if (p.type==='pills' && p.auto) return `<div class="acts m"><button class="b p" data-act="pill:0">${esc((typeof p.items[0]==='string'?p.items[0]:p.items[0].t))} · ${p.auto}s</button></div><div class="cs">Starts by itself if the screen doesn't respond</div>`;
   if (p.type==='pills') return `<div class="pills m">${p.items.map((x,i)=>{ x=typeof x==='string'?{t:x}:x; return `<button class="pill ${x.go?'go':''} ${x.ticket?'ticket':''} ${x.cancel?'cancel':''}" data-act="pill:${i}">${x.ticket?ic('ticket',15):''}${esc(x.t)}${p.auto&&i===0?` <span style="opacity:.7;font-weight:400">· starts in ${p.auto}s</span>`:''}${x.d?`<span style="font-weight:400;opacity:.65">· ${x.d}</span>`:''}</button>`;}).join('')}</div>`;
-  if (p.type==='act') return `<div class="acts m">${p.items.map((x,i)=>`<button class="b ${i===0?'p':x.sec?'s':'t'}" data-act="pill:${i}">${esc(x.t)}</button>`).join('')}</div>`;
+  if (p.type==='act') return `<div class="acts m">${p.items.map((x,i)=>`<button class="b ${i===0?'p':x.danger?'d':x.sec?'s':'t'}" data-act="pill:${i}">${esc(x.t)}</button>`).join('')}</div>`;
   if (p.type==='checklist') return `<div class="card m"><div class="cl">${p.items.map((t,i)=>`<button class="clrow ${p.sel.includes(i)?'on':''}" data-act="cl:${i}" role="checkbox" aria-checked="${p.sel.includes(i)}"><span class="cbox">${p.sel.includes(i)?ic('check',13,'#fff',3):''}</span>${esc(t)}</button>`).join('')}</div>
      <div class="btnrow"><button class="btn sec" data-act="cl:none">None of these</button><button class="btn primary" data-act="cl:ok" ${p.sel.length?'':'disabled'}>Confirm</button></div></div>`;
   if (p.type==='desc') return `<div class="m" style="display:flex;flex-direction:column;gap:16px"><div class="pills">${p.chips.map((t,i)=>`<button class="pill nochev ${p.val.includes(t)?'chipon':''}" aria-pressed="${p.val.includes(t)}" data-act="chip:${i}" style="min-height:40px;text-align:left">${esc(t)}</button>`).join('')}</div>
