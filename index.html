@@ -390,6 +390,27 @@ body{font-variant-numeric:tabular-nums}
 .hlist .hrow{min-height:56px;padding:8px 0}
 .hlist .hrow .ot{font-size:16px;line-height:24px;font-weight:400}
 .hlist .hrow .od{font-size:12px;line-height:18px;margin-top:0}
+/* ===== spacing system (8px grid) =====
+   24  between turns (bot block <-> merchant reply, new topic)
+   16  bot message -> its own card / options / buttons, and bot -> bot
+    8  answered question -> its reply bubble; heading -> list
+   16  card padding; 8 row padding inside cards (rows >= 56 tall) */
+.thread{gap:0}
+.thread>*{margin-top:24px}
+.thread>:first-child{margin-top:auto}
+.thread>.bot+*:not(.me):not(.ctx):not(.divider){margin-top:16px}
+.thread>.bot.q.past+.me{margin-top:8px}
+.thread>.ctx+*{margin-top:16px}
+.thread>.divider{margin-top:24px}
+.card{gap:8px}
+.card .ch[style*="padding-bottom"]{padding-bottom:8px!important}
+.chk{padding:8px 0;min-height:56px;align-items:center}
+.chk .l{font-size:14px;line-height:20px}.chk .r{font-size:12px;line-height:16px}
+.chk .st{margin-top:0}
+.fixcard{gap:8px}
+.fixcard .li{padding:8px 0;min-height:48px;font-size:14px;line-height:20px}
+.card.sum .kv{padding:8px 16px}
+.ledger .lrow,.lrow{padding-top:16px;padding-bottom:16px}
 </style>
 </head>
 <body>
