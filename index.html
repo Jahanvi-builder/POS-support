@@ -412,7 +412,7 @@ body{font-variant-numeric:tabular-nums}
 .card.sum .kv{padding:8px 16px}
 .ledger .lrow,.lrow{padding-top:16px;padding-bottom:16px}
 /* in-progress card: icon | title+sub | tag | chevron, all centred */
-.hbody .arow{align-items:center;gap:12px}.hbody .arow .oic{margin-right:4px}
+.hbody .arow{align-items:center;gap:16px}
 .atl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atl .tag{height:20px;line-height:20px;padding:0 8px}
 /* A1: conversations start at the top */
 .thread>:first-child{margin-top:0!important}
@@ -437,6 +437,14 @@ body{font-variant-numeric:tabular-nums}
 .card .ch{align-items:flex-start}
 .rtag{display:flex;margin-top:8px}
 .hbody div.arow{align-items:flex-start}
+/* A5 summary actions: primary full width, then Edit + Cancel */
+.acts.stack .b.p{flex-basis:100%;justify-content:center}
+.acts.stack .b.s,.acts.stack .b.d{flex:1;justify-content:center}
+/* A6 ticket card: short rows side by side */
+.card.sum.tk .kv{flex-direction:row;justify-content:space-between;align-items:center}
+.card.sum.tk .kv .v{text-align:right}
+/* A7 steps actions on the grid */
+.lact{margin-top:16px}
 </style>
 </head>
 <body>
@@ -904,7 +912,7 @@ const RESOLVED=[];
 async function tryPayment(){
   const first = !C.payTries; C.payTries=(C.payTries||0)+1;
   await bot(first ? 'Done. <b>Try a card payment now</b>, it should work. Come back to Help &amp; Support to tell us how it went.' : '<b>Try a card payment again.</b> If it still doesn\'t work, come back and I\'ll raise a request with everything we\'ve tried.');
-  const a = await ask({type:'act',items:[{t:'Okay'}]}); me(a);
+  const a = await ask({type:'act',items:[{t:'I\'ll try a payment'}]}); me(a);
   return payOutcome('pay', first);
 }
 async function payOutcome(kind, first){
@@ -1133,7 +1141,7 @@ function renderCard(m, active){
    case 'notice': return `<div class="notice ${m.kind}">${ic(m.kind==='warn'?'alert':'info',18)}<span>${esc(m.text)}</span></div>`;
    case 'tmap': { const f=m.res.filter(x=>x==='f').length; return `<div class="tres"><div class="gx">${m.res.map(r=>`<i style="background:${r==='p'?'#BFE3CC':'#F4C4C4'}"></i>`).join('')}</div><div style="flex:1;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="ct">Touch test</span><span class="tag ${f?'bad':'ok'}">${f?'Failed':'Passed'}</span></div><div class="cs">${6-f} of 6 responded · ${m.time}</div></div></div>`; }
    case 'summary': { const rows=caseRows().filter(([k])=>k!=='Description'&&k!=='Report'&&k!=='Category'); return `<div class="card sum">${C.desc?`<div class="desc">${esc(C.desc)}</div>`:''}${rows.map(([k,v],i)=>`<div class="kv" style="${!C.desc&&i===0?'border-top:none':''}"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join('')}${C.priority?`<div class="kv"><span class="k">Priority</span><span class="tag bad">Urgent</span></div>`:''}</div>`; }
-   case 'ticket': { const r=stampReq(m.r); return `<button class="card sum" data-act="myreq:${esc(r.id)}" style="text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer"><div class="ch" style="padding:16px"><div style="flex:1"><div class="ct">${esc(r.name)}</div><div class="cs">${esc(r.id)} · ${m.existing?'raised '+esc(r.created):'raised just now'}</div></div><span class="tag open">Open</span>${r.priority?'<span class="tag bad">Urgent</span>':''}${ic('right',16,'#707572')}</div>
+   case 'ticket': { const r=stampReq(m.r); return `<button class="card sum tk" data-act="myreq:${esc(r.id)}" style="text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer"><div class="ch" style="padding:16px"><div style="flex:1"><div class="ct">${esc(r.name)}</div><div class="cs">${esc(r.id)} · ${m.existing?'raised '+esc(r.created):'raised just now'}</div></div><span class="tag open">Open</span>${r.priority?'<span class="tag bad">Urgent</span>':''}${ic('right',16,'#707572')}</div>
        <div class="kv"><span class="k">Expected fix</span><span class="v">By ${esc(r.etaAt)}</span></div>${!m.existing&&C.phone?`<div class="kv"><span class="k">We'll call</span><span class="v">${esc(C.phone)}</span></div>`:''}</button>`; }
    case 'resolved': return `<div class="card"><div class="ch"><span class="tl">${ic('check',20,'#1E8E4F',2.6)}</span><div style="flex:1"><div class="ct">Issue fixed</div><div class="cs">${esc(fixedLabel())}</div></div></div></div>`;
    case 'pineone': return P1CARD();
@@ -1147,7 +1155,7 @@ function renderPrompt(p){
     return `<div class="m" style="display:flex;flex-direction:column;gap:8px">${groups.map(g=>`${g.h?`<div class="ohdr">${esc(g.h)}</div>`:''}<div class="olist">${g.rows.map(([x,i])=>`<button class="orow ${x.muted?'muted':''}" data-act="pick:${i}">${p.plain||!x.ic?'':`<span class="oi">${ic(x.ic,24,x.muted?'#6D7893':'#2C3448')}</span>`}<div style="flex:1"><div class="ot" style="${x.more?'color:var(--g600);font-weight:600':''}">${esc(x.t)}</div>${x.d?`<div class="od">${esc(x.d)}</div>`:''}</div>${ic('right',16,'#2C3448')}</button>`).join('')}</div>`).join('')}</div>`; }
   if (p.type==='pills' && p.auto) return `<div class="acts m"><button class="b p" data-act="pill:0">${esc((typeof p.items[0]==='string'?p.items[0]:p.items[0].t))} · ${p.auto}s</button></div><div class="cs">Starts by itself if the screen doesn't respond</div>`;
   if (p.type==='pills') return `<div class="pills m">${p.items.map((x,i)=>{ x=typeof x==='string'?{t:x}:x; return `<button class="pill ${x.go?'go':''} ${x.ticket?'ticket':''} ${x.cancel?'cancel':''}" data-act="pill:${i}">${x.ticket?ic('ticket',15):''}${esc(x.t)}${p.auto&&i===0?` <span style="opacity:.7;font-weight:400">· starts in ${p.auto}s</span>`:''}${x.d?`<span style="font-weight:400;opacity:.65">· ${x.d}</span>`:''}</button>`;}).join('')}</div>`;
-  if (p.type==='act') return `<div class="acts m">${p.items.map((x,i)=>`<button class="b ${i===0?'p':x.danger?'d':x.sec?'s':'t'}" data-act="pill:${i}">${esc(x.t)}</button>`).join('')}</div>`;
+  if (p.type==='act') return `<div class="acts m ${p.items.some(x=>x.danger)?'stack':''}">${p.items.map((x,i)=>`<button class="b ${i===0?'p':x.danger?'d':x.sec?'s':'t'}" data-act="pill:${i}">${esc(x.t)}</button>`).join('')}</div>`;
   if (p.type==='checklist') return `<div class="card m"><div class="cl">${p.items.map((t,i)=>`<button class="clrow ${p.sel.includes(i)?'on':''}" data-act="cl:${i}" role="checkbox" aria-checked="${p.sel.includes(i)}"><span class="cbox">${p.sel.includes(i)?ic('check',13,'#fff',3):''}</span>${esc(t)}</button>`).join('')}</div>
      <div class="btnrow"><button class="btn sec" data-act="cl:none">None of these</button><button class="btn primary" data-act="cl:ok" ${p.sel.length?'':'disabled'}>Confirm</button></div></div>`;
   if (p.type==='desc') return `<div class="m" style="display:flex;flex-direction:column;gap:16px"><div class="pills">${p.chips.map((t,i)=>`<button class="pill nochev ${p.val.includes(t)?'chipon':''}" aria-pressed="${p.val.includes(t)}" data-act="chip:${i}" style="min-height:40px;text-align:left">${esc(t)}</button>`).join('')}</div>
@@ -1162,11 +1170,11 @@ function renderPicker(){
   const subs = Object.entries(DEVICE).map(([k,v])=>({k,n:v.n,ic:v.ic,d:(v.issues.some(x=>x.grp)?[...new Set(v.issues.map(x=>x.grp))].join(', '):v.issues.slice(0,3).map(x=>x.n.split(' / ')[0]).join(', '))}));
   return `<div class="appbar"><button class="iconbtn" data-act="home" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div>
    <div class="picklist">${SESSION?`<div style="padding:12px 16px 0">${inProgress()}</div>`:''}<div class="ph">What's wrong with your device?</div>
-   <div style="padding:0 16px 24px"><div class="olist plain">${subs.map(x=>`<button class="orow" data-act="sub:${x.k}"><span class="oi">${ic(x.ic,24,'#2C3448')}</span><div style="flex:1;min-width:0"><div class="ot">${esc(x.n)}</div><div class="od">${esc(x.d)}</div></div>${ic('right',20,'#2C3448')}</button>`).join('')}
+   <div style="padding:0 16px 24px"><div class="olist plain">${subs.map(x=>`<button class="orow" data-act="sub:${x.k}"><span class="oi">${ic(x.ic,24,'#2C3448')}</span><div style="flex:1;min-width:0"><div class="ot">${esc(x.n)}</div><div class="od">${esc(caseD(x.d))}</div></div>${ic('right',20,'#2C3448')}</button>`).join('')}
    <button class="orow muted" data-act="sub:other"><span class="oi">${ic('more',24,'#2C3448')}</span><div class="ot">Something else with the device</div>${ic('right',20,'#2C3448')}</button></div></div>
 </div>`;
 }
-const P1CARD = (v) => `<div class="card"><div class="ch">${ic('phone',18,'#1E8E4F')}<div class="ct">Continue on PineOne</div></div>
+const P1CARD = (v) => `<div class="card"><div class="ch"><span class="tl">${ic('phone',20,'#1E8E4F')}</span><div style="flex:1;align-self:center"><div class="ct">Continue on PineOne</div></div></div>
   <div style="display:flex;gap:14px;align-items:center"><div class="qr" aria-label="QR code to open PineOne">${Array.from({length:49},(_,i)=>`<i style="background:${[0,1,2,7,9,14,15,16,4,5,6,11,13,18,19,20,28,29,30,35,37,42,43,44,24,17,31,39,46,22,26,33].includes(i)?'#2C3448':'transparent'}"></i>`).join('')}</div>
   <div class="cs" style="flex:1">Scan with your phone camera to open PineOne.</div></div>
   <ol class="p1steps"><li>Open the <b>PineOne</b> app on your phone</li><li>Go to <b>Help &amp; Support</b></li><li>Tap <b>Log a complaint</b> and choose ${v==='nd'?'your issue':'this issue'}</li></ol></div>`;
@@ -1178,6 +1186,7 @@ function renderReqs(hl,back){
    <div class="hbody">${sec('Open',REQS,true)}${sec('Closed',CLOSED,false)}${!REQS.length&&!CLOSED.length?'<div class="bot">No requests yet.</div>':''}</div>`;
 }
 function reqTag(k){const T={open:['Open','ok'],progress:['In progress','open'],incomplete:['Diagnostics incomplete','bad'],closed:['Resolved and closed','ok']};const [t,c]=T[k||'open'];return `<span class="tag ${c}">${t}</span>`;}
+function caseD(d){ return String(d||'').split(', ').map((x,i)=>i&&/^[A-Z][a-z]/.test(x)?x[0].toLowerCase()+x.slice(1):x).join(', ').replace(/ & /g,' and '); }
 function fixedLabel(){ const f=C.fixedBy||''; const lc=x=>x.charAt(0).toLowerCase()+x.slice(1);
   const done=(C.done||[]).filter(x=>!/^Device restarted$/.test(x));
   if (f==='Fix it for me'||f==='Fix') return done.length?'Fixed by: '+done.map((x,i)=>i?lc(x):x).join(' and '):'Fixed by the automatic fix';
@@ -1237,7 +1246,7 @@ function render(){
   if (VIEW==='reqs'){ app.innerHTML=renderReqs(null,'home'); return; }
   if (VIEW==='p1'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Use PineOne on your phone when this terminal's screen isn't responding or it won't turn on.</div>${P1CARD()}</div>`; return; }
   if (VIEW==='p1nd'){ app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Get help on PineOne</div></div><div class="thread"><div class="bot">Payment, settlement and account issues are now handled on <b>PineOne</b>.</div>${P1CARD('nd')}<div class="cs">Don't have PineOne access? Ask the business owner to add you, or to raise it from their phone.</div></div>`; return; }
-  if (VIEW==='resumeask'){ const S=SESSION; app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div><div class="thread"><div class="bot">You were fixing this at <b>${esc(S.started)}</b>.</div><div class="acts"><button class="b p" data-act="ip:open">Continue where you left off</button><button class="b t" data-act="ip:restart">Start again</button></div></div>`; return; }
+  if (VIEW==='resumeask'){ const S=SESSION; app.innerHTML = `<div class="appbar"><button class="iconbtn" data-act="to-pick" aria-label="Back">${ic('back',22)}</button><div class="ab-t">Log a complaint</div></div><div class="thread"><div class="ctx"><span>${esc(S.title)}</span></div><div class="bot">You were fixing this at <b>${esc(S.started)}</b>.</div><div class="acts"><button class="b p" data-act="ip:open">Continue where you left off</button><button class="b t" data-act="ip:restart">Start again</button></div></div>`; return; }
   if (VIEW==='pick'){
     const before={}; app.querySelectorAll('.tab').forEach(t=>before[t.dataset.act]=t.getBoundingClientRect().left);
     app.innerHTML = renderPicker();
