@@ -411,6 +411,9 @@ body{font-variant-numeric:tabular-nums}
 .fixcard .li{padding:8px 0;min-height:48px;font-size:14px;line-height:20px}
 .card.sum .kv{padding:8px 16px}
 .ledger .lrow,.lrow{padding-top:16px;padding-bottom:16px}
+/* in-progress card: icon | title+sub | tag | chevron, all centred */
+.hbody .arow{align-items:center;gap:12px}.hbody .arow .oic{margin-right:4px}
+.atl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atl .tag{height:20px;line-height:20px;padding:0 6px}
 /* A1: conversations start at the top */
 .thread>:first-child{margin-top:0!important}
 /* A2/A3: Help home and My requests */
@@ -505,6 +508,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&l
    update = firmware update (Now / After closing)        steps = merchant does it
    verify = charge | net | print | txn | ask | later */
 const ST = (t,d) => ({t,d});
+const SHORTN={card:'Card reader',battery:'Battery',hang:'Device restart',network:'Network',printer:'Printer',display:'Touch screen'};
 const DEVICE = {
  battery:{n:'Battery & charging',ic:'battery',issues:[
   {grp:'Battery',n:'Draining fast / low backup',t:'A',route:'Field – battery replacement',verify:'later',
@@ -804,7 +808,7 @@ async function restart(){
 /* After a restart the device opens on the POS home. The fix waits as an In progress card in Help & Support. */
 function reboot(q){ const r=RUN; return new Promise(res=>{ LAYER={type:'boot'}; render();
   setTimeout(()=>{ if(r!==RUN) return; if(SESSION) closeSession('Replaced by a new fix');
-    SESSION={run:RUN,T,C,resolve:()=>res(),kind:'restart',q:q||'Your device restarted. Is it working now?',sub:C.sub,title:(C.sub==='card'?'Card reader':DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now(),until:''};
+    SESSION={run:RUN,T,C,resolve:()=>res(),kind:'restart',q:q||'Your device restarted. Is it working now?',sub:C.sub,title:(SHORTN[C.sub]||DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now(),until:''};
     T=[]; PROMPT=null; SEEN=0; VIEW='home'; LAYER={type:'poshome'}; syncDay(); render(); },2600); }); }
 
 /* Merchant does it: "already tried?" → ledger unlocking in order */
@@ -884,7 +888,7 @@ const KIND={
   watch:{q:'Is it still happening?',ok:'It\'s fine now',fail:'Still happening'}};
 function leave(kind){ return new Promise(res=>{
   const n=new Date(), until = n.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' tomorrow';
-  SESSION={run:RUN,T,C,resolve:res,kind,until,sub:C.sub,title:(C.sub==='card'?'Card reader':DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now()};
+  SESSION={run:RUN,T,C,resolve:res,kind,until,sub:C.sub,title:(SHORTN[C.sub]||DEVICE[C.sub].n)+' fix',icon:DEVICE[C.sub].ic,started:now()};
   T=[]; PROMPT=null; LAYER=null; SEEN=0;
   VIEW='home';
   syncDay(); render(); }); }
@@ -1170,7 +1174,7 @@ function renderReqs(hl,back){
    <div class="hbody">${sec('Open',REQS,true)}${sec('Closed',CLOSED,false)}${!REQS.length&&!CLOSED.length?'<div class="bot">No requests yet.</div>':''}</div>`;
 }
 function reqTag(k){const T={open:['Open','ok'],progress:['In progress','open'],incomplete:['Diagnostics incomplete','bad'],closed:['Resolved and closed','ok']};const [t,c]=T[k||'open'];return `<span class="tag ${c}">${t}</span>`;}
-function arow(act,icon,t,sub,tag){return `<button class="arow" data-act="${act}"><span class="oic">${ic(icon,24,'#2C3448')}</span><span class="at"><span class="atr"><span class="ot">${esc(t)}</span>${tag}</span><span class="od">${esc(sub)}</span></span><span class="achev">${ic('right',18,'#2C3448')}</span></button>`;}
+function arow(act,icon,t,sub,tag){return `<button class="arow" data-act="${act}"><span class="oic">${ic(icon,24,'#2C3448')}</span><span class="at"><span class="atl"><span class="ot">${esc(t)}</span>${tag}</span><span class="od">${esc(sub)}</span></span><span class="achev">${ic('right',18,'#2C3448')}</span></button>`;}
 function renderHome(){
   const open=REQS.length; const sw=document.getElementById('simOpen'); if(sw) sw.checked=open>0;
   REQS.forEach(stampReq);
