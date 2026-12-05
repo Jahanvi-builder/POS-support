@@ -424,6 +424,7 @@ body{font-variant-numeric:tabular-nums}
 .arow.hl{background:#F2FBF5}
 .arow .tag{flex-shrink:0}
 .arow{align-items:flex-start}.arow .oic{margin-top:0}
+.achev{align-self:center;flex-shrink:0;display:flex}
 .atr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .tag.info{background:var(--line2);color:var(--ink2)}
 .p1qr-code.big{width:200px;height:200px}
@@ -1169,7 +1170,7 @@ function renderReqs(hl,back){
    <div class="hbody">${sec('Open',REQS,true)}${sec('Closed',CLOSED,false)}${!REQS.length&&!CLOSED.length?'<div class="bot">No requests yet.</div>':''}</div>`;
 }
 function reqTag(k){const T={open:['Open','ok'],progress:['In progress','open'],incomplete:['Diagnostics incomplete','bad'],closed:['Resolved and closed','ok']};const [t,c]=T[k||'open'];return `<span class="tag ${c}">${t}</span>`;}
-function arow(act,icon,t,sub,tag){return `<button class="arow" data-act="${act}"><span class="oic">${ic(icon,24,'#2C3448')}</span><span class="at"><span class="atr"><span class="ot">${esc(t)}</span>${tag}</span><span class="od">${esc(sub)}</span></span></button>`;}
+function arow(act,icon,t,sub,tag){return `<button class="arow" data-act="${act}"><span class="oic">${ic(icon,24,'#2C3448')}</span><span class="at"><span class="atr"><span class="ot">${esc(t)}</span>${tag}</span><span class="od">${esc(sub)}</span></span><span class="achev">${ic('right',18,'#2C3448')}</span></button>`;}
 function renderHome(){
   const open=REQS.length; const sw=document.getElementById('simOpen'); if(sw) sw.checked=open>0;
   REQS.forEach(stampReq);
