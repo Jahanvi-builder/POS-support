@@ -1057,7 +1057,17 @@ const SUB_CHIPS = {
   login:["Can't log in to PineOne","Forgot my password","Need a new user ID"],
   query:["Want to know how something works","Following up on an earlier complaint","Want a call from sales"]
 };
-const chipsFor = () => (C.issue && ISSUE_CHIPS[C.issue.n]) || (C.sub && SUB_CHIPS[C.sub]) || [];
+const DEVICE_ELSE_CHIPS = {
+  _:["Device shows an error message","Stopped working after an update","Device makes an unusual sound"],
+  battery:["Battery gets hot while charging","Charger works on other devices, not this one","Battery percentage jumps around"],
+  network:["Connected, but payments still fail","Network drops every few minutes","SIM card not detected"],
+  card:["Card gets stuck in the slot","Reader shows an error code","Only one type of card fails"],
+  printer:["Paper roll doesn't fit","Slip gets cut in the middle","Printing is very slow"],
+  display:["Screen goes black during a sale","Physical buttons don't respond","Screen is too dim to read"],
+  hang:["App closes by itself","Device is slow after an update","Stuck on one screen during payment"],
+  damage:["Device was dropped and now acts up","Water spilled on the device","Charging port is damaged"]
+};
+const chipsFor = () => (C.issue && ISSUE_CHIPS[C.issue.n]) || (C.cat==='device' ? (DEVICE_ELSE_CHIPS[C.sub]||DEVICE_ELSE_CHIPS._) : (C.sub && SUB_CHIPS[C.sub])) || [];
 const caseKey = () => [C.cat,C.sub,C.issue?C.issue.n:C.issueName||'other'].join('|');
 async function confirmTicket(auto){
   const dup = REQS.find(x=>x.cs===C.cat+'|'+(C.sub||''));
